@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Google Cloud Knowledge Studio 핸즈온 가이드 | Context Engineering Workshop</title>
+  <meta name="description" content="데이터 엔지니어와 분석가를 위한 Google Cloud Knowledge Studio 핸즈온 가이드. 개인 GCP 프로젝트 환경 설정, 신규 테이블 추가, Context Set과 Entry Links 큐레이션, 원격 MCP 확인, ADK 에이전트 비교를 다룹니다.">
+
+  <!-- Pretendard & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css?v=20261130_03">
+</head>
+<body>
+
+  <!-- Mobile Top Header Bar -->
+  <header class="mobile-header">
+    <div class="mobile-logo-group">
+      <img src="images/gcp_logo.png" alt="Google Cloud" style="height: 38px; width: auto; object-fit: contain;">
+      <span class="brand-badge">Hands-on Guide</span>
+    </div>
+    <button id="menuToggleBtn" class="menu-toggle-btn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="sidebar">
+      <svg class="nav-icon" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+    </button>
+  </header>
+
+  <!-- Mobile Horizontal Scrollable Tab Bar -->
+  <div class="mobile-top-tabs-wrapper">
+    <nav class="mobile-top-tabs" role="tablist" aria-label="워크숍 단계 탭">
+      <button class="mobile-tab-btn active" data-tab="tab-overview" id="mobile-link-overview" role="tab" aria-selected="true" aria-controls="tab-overview" onclick="switchTab('tab-overview', this)">
+        <span>개요</span>
+      </button>
+      <button class="mobile-tab-btn" data-tab="tab-step1" id="mobile-link-step1" role="tab" aria-selected="false" aria-controls="tab-step1" onclick="switchTab('tab-step1', this)">
+        <span>Step 1. 환경 &amp; 신규 테이블</span>
+      </button>
+      <button class="mobile-tab-btn" data-tab="tab-step2" id="mobile-link-step2" role="tab" aria-selected="false" aria-controls="tab-step2" onclick="switchTab('tab-step2', this)">
+        <span>Step 2. KS 탐색 &amp; 큐레이션</span>
+      </button>
+      <button class="mobile-tab-btn" data-tab="tab-step3" id="mobile-link-step3" role="tab" aria-selected="false" aria-controls="tab-step3" onclick="switchTab('tab-step3', this)">
+        <span>Step 3. 에이전트 비교 검증</span>
+      </button>
+      <button class="mobile-tab-btn" data-tab="tab-faq" id="mobile-link-faq" role="tab" aria-selected="false" aria-controls="tab-faq" onclick="switchTab('tab-faq', this)">
+        <span>FAQ</span>
+      </button>
+      <button class="mobile-tab-btn" data-tab="tab-admin-script" id="mobile-link-admin-script" role="tab" aria-selected="false" aria-controls="tab-admin-script" onclick="switchTab('tab-admin-script', this)">
+        <span>관리자 스크립트</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Mobile Backdrop Overlay -->
+  <div id="sidebarBackdrop" class="sidebar-backdrop" tabindex="-1" aria-hidden="true"></div>
+
+  <div class="app-shell">
+
+    <!-- ===================================================================
+         SIDEBAR NAVIGATION
+         =================================================================== -->
+    <aside class="sidebar" id="sidebar" role="navigation" aria-label="사이드바 네비게이션">
+      <div class="sidebar-header">
+        <div class="brand-logo-container">
+          <img src="images/gcp_logo.png" alt="Google Cloud" style="height: 50px; width: auto; object-fit: contain;">
+        </div>
+        <div class="brand-text-group">
+          <span class="brand-title">Knowledge Studio</span>
+          <span class="brand-subtitle">Context Engineering Hands-on</span>
+        </div>
+        <span class="brand-badge">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          Knowledge Catalog
+        </span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group">
+          <div class="nav-group-title">실습 목차 (For Data &amp; Analytics)</div>
+          <ul class="nav-list" role="tablist">
+            <li>
+              <a href="#tab-overview" id="tab-link-overview" class="nav-link active" data-tab="tab-overview" role="tab" aria-selected="true" aria-controls="tab-overview" onclick="switchTab('tab-overview', this); return false;">
+                <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                <span>워크숍 개요</span>
+              </a>
+            </li>
+            <li>
+              <a href="#tab-step1" id="tab-link-step1" class="nav-link" data-tab="tab-step1" role="tab" aria-selected="false" aria-controls="tab-step1" onclick="switchTab('tab-step1', this); return false;">
+                <svg class="nav-icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                <span>Step 1. 환경 셋팅 &amp; 신규 테이블</span>
+              </a>
+            </li>
+            <li>
+              <a href="#tab-step2" id="tab-link-step2" class="nav-link" data-tab="tab-step2" role="tab" aria-selected="false" aria-controls="tab-step2" onclick="switchTab('tab-step2', this); return false;">
+                <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                <span>Step 2. KS 탐색 &amp; 큐레이션</span>
+              </a>
+            </li>
+            <li>
+              <a href="#tab-step3" id="tab-link-step3" class="nav-link" data-tab="tab-step3" role="tab" aria-selected="false" aria-controls="tab-step3" onclick="switchTab('tab-step3', this); return false;">
+                <svg class="nav-icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                <span>Step 3. 에이전트 비교 검증</span>
+              </a>
+            </li>
+            <li>
+              <a href="#tab-faq" id="tab-link-faq" class="nav-link" data-tab="tab-faq" role="tab" aria-selected="false" aria-controls="tab-faq" onclick="switchTab('tab-faq', this); return false;">
+                <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                <span>FAQ &amp; 공식 문서</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="admin-nav-box" role="tablist">
+          <a href="#tab-admin-script" id="tab-link-admin-script" class="admin-nav-link" data-tab="tab-admin-script" role="tab" aria-selected="false" aria-controls="tab-admin-script" onclick="switchTab('tab-admin-script', this); return false;">
+            <div class="admin-nav-header">
+              <div class="admin-nav-title">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                <span>GCP 관리자 사전 설정</span>
+              </div>
+              <span class="admin-nav-badge">Admin</span>
+            </div>
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- ===================================================================
+         MAIN CONTENT AREA
+         =================================================================== -->
+    <div class="main-wrapper">
+      <main class="main-container">
+
+        <!-- Global Project ID Config Banner (Hidden on Overview/FAQ, visible on Step & Admin tabs) -->
+        <div class="project-id-config-banner" style="display: none;">
+          <div class="project-id-header">
+            <div class="project-id-title-group">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--gcp-blue);">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                <path d="M2 17l10 5 10-5"></path>
+                <path d="M2 12l10 5 10-5"></path>
+              </svg>
+              <span class="project-id-title">실습용 GCP 프로젝트 ID 설정</span>
+            </div>
+            <div class="project-id-status">
+              <span>현재 적용된 프로젝트:</span>
+              <strong id="current-project-id-label" style="color: var(--gcp-blue); font-family: var(--font-family-code);">YOUR_PROJECT_ID</strong>
+            </div>
+          </div>
+          <div class="project-id-input-group">
+            <input type="text" id="global-project-id-input" class="project-id-input" value="" placeholder="본인의 GCP 프로젝트 ID 입력 (예: ks-workshop-user01)">
+            <button type="button" class="project-id-apply-btn" onclick="applyGlobalProjectId()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>적용</span>
+            </button>
+          </div>
+          <span class="project-id-hint">
+            배정받은 <strong>본인의 GCP 프로젝트 ID</strong>를 입력하고 [적용]을 누르세요. 가이드의 코드 블록과 복사 카드에 있는 프로젝트 ID 자리에 입력한 ID가 들어갑니다.
+          </span>
+        </div>
+
+        <!-- ===============================================================
+             TAB 0: OVERVIEW (워크숍 개요 — 왜 Knowledge Studio인가?)
+             =============================================================== -->
+        <section id="tab-overview" class="tab-content active" role="tabpanel" tabindex="0" aria-labelledby="tab-link-overview">
+
+          <!-- [블록 1] 히어로 배너 -->
+          <header class="page-header">
+            <div class="hero-pill">
+              <span class="hero-pulse"></span>
+              <span>Google Cloud Knowledge Catalog • Data &amp; Analytics Hands-on</span>
+            </div>
+            <h1 class="page-title">
+              데이터 엔지니어·분석가를 위한 <span class="title-gradient">Knowledge Studio 핸즈온 가이드</span>
+            </h1>
+            <p class="page-subtitle">
+              내 GCP 프로젝트에 원장 데이터를 올리고, Knowledge Studio(Context Sets, Entry Links, Data Products)에 부서별 KPI 정의, 내규 단서, 물리 테이블을 연결합니다. 그 컨텍스트로 답하는 Knowledge Studio 에이전트를 RAG 에이전트와 같은 7문항으로 비교합니다.
+            </p>
+            <div class="hero-chips-group">
+              <span class="hero-chip">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                Knowledge Studio &amp; Context Graph
+              </span>
+              <span class="hero-chip">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                Context Sets &amp; Entry Links
+              </span>
+              <span class="hero-chip">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                Data Product Semantic Contract
+              </span>
+              <span class="hero-chip">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Remote MCP (dataplex.googleapis.com/mcp)
+              </span>
+            </div>
+          </header>
+
+          <!-- [블록 2] 왜 데이터 팀에 Knowledge Studio가 필요한가? -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <span class="step-badge">배경</span>
+                테이블 설명과 RAG로 해결되지 않는 세 가지 문제
+              </h2>
+            </div>
+
+            <p class="lead">
+              테이블과 컬럼에 설명(Description)을 달고 사내 규정 PDF를 벡터 DB(RAG)에 넣어도, AI 에이전트는 틀린 숫자나 규정에 어긋난 답을 낼 수 있습니다. 아래는 그 원인 세 가지와 Knowledge Studio가 각각을 다루는 방법입니다.
+            </p>
+
+            <div class="pillar-grid">
+              <div class="pillar-card">
+                <div class="pillar-icon-box" style="color: var(--google-blue);">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+                </div>
+                <div class="pillar-title">1. 부서마다 다른 KPI 정의</div>
+                <div class="pillar-desc">
+                  같은 '반품 건수'라도 MD본부는 착용훼손을 포함한 전체(6건)를, CS심사팀은 판매자 귀책 무상반품(3건)을 뜻합니다. 테이블 설명 하나로는 이 분기를 담을 수 없습니다. Context Set에는 본부별 지표 산식과 검증 쿼리 템플릿을 별도 엔트리로 둡니다.
+                </div>
+              </div>
+
+              <div class="pillar-card">
+                <div class="pillar-icon-box" style="color: var(--google-red);">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                </div>
+                <div class="pillar-title">2. 문서에 없는 규칙과 원장 연결</div>
+                <div class="pillar-desc">
+                  실측에서 RAG 에이전트와 답이 갈린 문항은 고효율 채널 기준, 부서별 반품 산식, 홀로그램 검수 판정이었습니다. 이 세 규칙은 <strong>PDF 10종 어디에도 없었습니다</strong>. 예외 단서가 PDF에 있는 문항(<em>"판촉비 분담 상한 50%"</em> 본칙과 <em>"납품업자 자발적 요청 시 예외"</em> 단서)에서는 RAG 에이전트도 3회 중 2회 맞혔습니다. Context Set은 이런 부서 합의와 판정 규칙을 한 곳에 둡니다. 규칙을 바꿀 때 코드를 고치지 않아도 되고, 실행마다 같은 답이 나옵니다. Entry Links는 에이전트가 <code>ont_campaign_exceptions</code> 같은 올바른 테이블을 찾도록 가리킵니다.
+                </div>
+              </div>
+
+              <div class="pillar-card">
+                <div class="pillar-icon-box" style="color: var(--google-green);">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                </div>
+                <div class="pillar-title">3. 코드 배포 없이 규칙 변경</div>
+                <div class="pillar-desc">
+                  에이전트마다 흩어진 <code>schema_card.md</code> 프롬프트를 손으로 고치지 않아도 됩니다. Knowledge Studio에서 구버전 내규(15% 마진)를 <code>deprecated</code>로 바꾸거나 정의를 고치면, 에이전트는 다음 원격 MCP 호출에서 바뀐 내용을 받습니다. 에이전트 코드는 바꾸지 않습니다.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- [블록 3] End-to-End 실습 아키텍처 다이어그램 -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <span class="step-badge">아키텍처</span>
+                내 프로젝트에 만들 K-Market 아키텍처
+              </h2>
+            </div>
+
+            <p class="lead">
+              참석자마다 자기 GCP 프로젝트에 K마켙(K-Market) 원장과 Knowledge Studio 컨텍스트를 만들고 검증합니다. 데이터에는 CRM 추천, MD 마진 25% 가드레일, 대규모유통업법 판촉비 정산, 전자상거래법 반품, 물류 SLA 규칙이 들어 있습니다.
+            </p>
+
+            <div class="arch-multi-agent-diagram">
+              <!-- Top Node: Step 3 Consumption -->
+              <div class="arch-portal-node">
+                <div class="arch-portal-head">
+                  <span class="badge tag tag--solid">Step 3</span>
+                  <strong class="arch-portal-title">Cloud Shell ADK Web에서 두 에이전트 비교 (kmarket_context_agent, kmarket_rag_agent)</strong>
+                </div>
+                <span class="arch-note">Knowledge Studio 에이전트는 로컬 스키마 파일 없이 Data Product 계약과 Knowledge Studio 컨텍스트만 읽습니다</span>
+              </div>
+
+              <!-- Connector Line -->
+              <div class="arch-connector-line">
+                <span>Managed Remote MCP Server (<code>https://dataplex.googleapis.com/mcp</code>)가 <code>lookup_context</code> 결과를 YAML로 반환</span>
+              </div>
+
+              <!-- Middle Row: Knowledge Studio Semantic Layer -->
+              <div class="arch-agents-branch-row">
+                <!-- Left: Data Product & Semantic Contract -->
+                <div class="arch-branch-box">
+                  <div class="arch-branch-head">
+                    <div class="arch-branch-title">
+                      <span class="badge tag tag--blue">Step 1 &amp; 2</span>
+                      <strong class="arch-branch-name" style="color: var(--gcp-blue);">Data Product (<code>kmarket-ecommerce</code>)</strong>
+                    </div>
+                    <span class="agent-card-badge agent-card-badge-graph">Semantic Contract</span>
+                  </div>
+                  <p class="arch-branch-desc">
+                    • 에이전트가 읽어도 되는 물리 테이블과 시맨틱 컨텍스트를 계약 하나(<code>data-contract</code>)로 묶습니다.<br>
+                    • 데이터 품질 SLA는 종합 95%(완전성 99%, 유효성 98%)입니다.
+                  </p>
+                  <div class="arch-branch-meta">
+                    semantic_contract 연결 대상: entryGroups/ecommerce
+                  </div>
+                </div>
+
+                <!-- Right: Knowledge Studio Context Set & Glossary -->
+                <div class="arch-branch-box">
+                  <div class="arch-branch-head">
+                    <div class="arch-branch-title">
+                      <span class="badge tag tag--green">Step 2</span>
+                      <strong class="arch-branch-name" style="color: #137333;">Knowledge Studio (<code>ecommerce</code> Context Set)</strong>
+                    </div>
+                    <span class="agent-card-badge agent-card-badge-glossary">시드 89종 + 직접 큐레이션</span>
+                  </div>
+                  <p class="arch-branch-desc">
+                    • 기본 엔트리 89개는 스크립트로 적재하고, Step 1에서 추가한 신규 테이블에는 용어, 가드레일, Entry Link를 직접 연결합니다.<br>
+                    • 구버전 내규(15% 마진)는 <code>deprecated</code>로 격리하고, 다른 업권의 고시는 분리합니다.
+                  </p>
+                  <div class="arch-branch-meta">
+                    EntryLinks (시드): reference 261 • related 2 • schema-join 11 (Data Product 연결 링크 5개 별도)<br>
+                    definition 링크는 Step 2 Task 3에서 내가 용어를 테이블에 연결할 때 생깁니다
+                  </div>
+                </div>
+              </div>
+
+              <!-- Connector Line to Storage -->
+              <div class="arch-connector-line">
+                <span>내 프로젝트 BigQuery 원장 (<code>us-central1</code> 단일 리전)</span>
+              </div>
+
+              <!-- Bottom Node: Physical Data Assets -->
+              <div class="arch-storage-node">
+                <div class="arch-branch-title">
+                  <span class="badge tag tag--red">Step 1</span>
+                  <strong class="arch-branch-name">물리 데이터 적재 &amp; 신규 테이블 추가</strong>
+                </div>
+                <span class="arch-note">
+                  시드 원장 10종 (<code>kmarket_ecommerce</code> · <code>kmarket_ontology</code>) + 직접 만드는 신규 테이블 (<code>channel_promo_budget</code>)
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- [블록 4] 실습 패키지 디렉터리 구성 (gs://hands-on-ontology-krda 공유) -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <span class="step-badge">배포 패키지</span>
+                공용 GCS 버킷(<code>gs://hands-on-ontology-krda</code>) 실습 패키지 구성
+              </h2>
+            </div>
+
+            <p class="lead">
+              Git 저장소 인증은 필요 없습니다. Cloud Shell에서 공용 배포 버킷(<code>gs://hands-on-ontology-krda/ks-hands-on.tar.gz</code>)의 패키지를 내려받습니다. 패키지에는 기존 K-Market 핸즈온과 같은 원천 데이터(CSV 8종, PDF 10종, OKF v0.2 마크다운 번들)와 Knowledge Studio 동기화 스크립트가 들어 있습니다.
+            </p>
+
+            <div class="table-responsive">
+              <table class="styled-table">
+                <thead>
+                  <tr>
+                    <th style="width: 28%;">경로 (<code>ks-hands-on/</code>)</th>
+                    <th style="width: 24%;">구분</th>
+                    <th style="width: 48%;">포함 리소스와 역할 (기존 K-Market 데이터와 동일)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code class="code-path" style="color:var(--gcp-blue);">data/*.csv</code><br><code class="code-path">data/un_data/*.pdf</code></td>
+                    <td>원천 정형·비정형 데이터</td>
+                    <td>K마켙 커머스 원장 CSV 8종(총 184행) 및 대규모유통업법·전자상거래법·개보위·관세청(대조군)·사내내규 PDF 10종</td>
+                  </tr>
+                  <tr>
+                    <td><code class="code-path">okf/**/*.md</code><br><code class="code-path">ontology/*.yaml</code></td>
+                    <td>OKF v0.2 조문 번들 &amp; 합의서</td>
+                    <td>조문 단위로 분할된 마크다운 번들(마크다운 파일 83개, 폐기 스냅샷 1개는 Context Set에 별도 엔트리로 등록) 및 부서별 지표/특례 사전 합의 명세(<code>l1.yaml</code>, <code>competency_questions.yaml</code>)</td>
+                  </tr>
+                  <tr>
+                    <td><code class="code-path">sql/01_seed_kmarket_tables.sql</code><br><code class="code-path">scripts/01~03_*.py</code></td>
+                    <td>버킷·원장·KS 시드 스크립트</td>
+                    <td>
+                      • <code>01_seed_gcs_and_bq.py</code>: 내 프로젝트 버킷(<code>gs://kmarket-okf-{PROJECT_ID}</code>) 생성·업로드 및 BigQuery 테이블 16종(원장 10종 + 온톨로지 보조 6종) 적재<br>
+                      • <code>02_sync_knowledge_studio.py</code>: <code>ecommerce</code> Context Set(89종) · Entry Links · Glossary · Data Product 일괄 구성<br>
+                      • <code>03_setup_rag_corpus.py</code>: 비교 대조군(<code>kmarket_rag_agent</code>)용 PDF 코퍼스 인덱싱
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code class="code-path">agent/kmarket_rag_agent/</code><br><code class="code-path">agent/kmarket_context_agent/</code></td>
+                    <td>Step 3 비교 에이전트 2종</td>
+                    <td><code>adk web</code> 드롭다운에서 바꿔 가며 비교하는 RAG 에이전트와 Knowledge Studio 에이전트. Knowledge Studio 에이전트는 로컬 스키마 파일을 쓰지 않습니다.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- [블록 5] 데이터 아키텍트 의사결정 매트릭스 -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <span class="step-badge">아키텍처 비교</span>
+                같은 K-Market 데이터에서 쓸 수 있는 그라운딩 방식 3가지
+              </h2>
+            </div>
+
+            <div class="table-responsive">
+              <table class="styled-table">
+                <thead>
+                  <tr>
+                    <th style="width: 18%;">비교 항목</th>
+                    <th style="width: 26%;">① 일반 벡터 RAG + 정적 스키마 카드<br><span class="th-sub">(kmarket_rag_agent)</span></th>
+                    <th style="width: 26%;">② 커스텀 Property Graph 온톨로지<br><span class="th-sub">(kmarket_graph_agent · 이 실습 패키지에는 없음)</span></th>
+                    <th style="width: 30%; background:#E8F0FE; color:var(--gcp-blue-dark);">③ Knowledge Studio + Context Set<br><span class="th-sub" style="font-weight:600; color:var(--gcp-blue);">(kmarket_context_agent · 본 실습)</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>스키마/규칙 관리처</td>
+                    <td>코드 리포지토리 내 <code>schema_card.md</code> + PDF 청크 코퍼스 이원화</td>
+                    <td>별도 Graph DDL(<code>11 Node / 15 Edge Views</code>) 및 GQL 오케스트레이터 자체 구축</td>
+                    <td style="background:rgba(30,95,184,0.04);">GCP Knowledge Catalog 한 곳에서 관리합니다. 로컬 스키마 파일과 커스텀 Graph DDL이 필요 없습니다.</td>
+                  </tr>
+                  <tr>
+                    <td>다중 조문·예외 단서 추론</td>
+                    <td><strong style="color:var(--color-danger);">9.5/21 (본 실습 7문항 × 3회 블라인드 채점)</strong><br>문서에 없는 부서 합의·판정 규칙은 찾을 수 없고, 예외 단서가 문서에 있어도 실행마다 답이 달라짐</td>
+                    <td><strong style="color:var(--color-success);">높음 (GQL 다중 홉 탐색)</strong><br>단, 도메인마다 그래프 뷰·GQL 복구기 엔지니어링 비용 발생</td>
+                    <td style="background:rgba(30,95,184,0.04);"><strong style="color:var(--color-success);">21/21 (같은 채점, gemini-3.8-flash, temperature 0)</strong><br>Context Set의 부서 합의·판정 규칙과 Entry Links가 가리키는 테이블을 써서 일반 BigQuery 테이블에서 실행마다 같은 답을 냄</td>
+                  </tr>
+                  <tr>
+                    <td>내규 개정 / 신규 테이블 추가 시</td>
+                    <td>개발자가 스키마 마크다운 수정 후 에이전트 재빌드·재배포</td>
+                    <td>데이터 엔지니어가 Graph View DDL 수정 및 오케스트레이터 재배포</td>
+                    <td style="background:rgba(30,95,184,0.04);">분석가나 엔지니어가 GCS에 적재하고 Knowledge Studio(Glossary UI · Context Set 원격 MCP/API)에서 연결합니다. 에이전트 코드 배포는 없습니다.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- [블록 5] 워크숍 진행 순서 및 리전 주의사항 -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <span class="step-badge">실습 로드맵</span>
+                개인 프로젝트에서 진행하는 실습 3단계
+              </h2>
+            </div>
+
+            <div class="agent-comparison-grid">
+              <div class="agent-card">
+                <div class="agent-card-header">
+                  <div class="agent-card-title-group">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--gcp-blue);"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                    <span class="agent-card-title">Step 1. 환경 셋팅 &amp; 신규 테이블 추가</span>
+                  </div>
+                  <span class="agent-card-badge agent-card-badge-graph">Cloud Shell + BQ Studio</span>
+                </div>
+                <ul class="agent-feature-list">
+                  <li class="agent-feature-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>내 프로젝트에 필수 API를 켜고 원격 MCP 서버(<code>dataplex.googleapis.com/mcp</code>)가 응답하는지 확인합니다.</span>
+                  </li>
+                  <li class="agent-feature-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>초기화 스크립트를 한 번 실행해 기본 원장 10종과 Knowledge Studio 엔트리 89개를 만듭니다.</span>
+                  </li>
+                  <li class="agent-feature-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>BigQuery에 채널 예산 테이블(<code>channel_promo_budget</code>)을 새로 만들고, 카탈로그가 자동 수집한 스키마에 무엇이 빠져 있는지 확인합니다.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="agent-card">
+                <div class="agent-card-header">
+                  <div class="agent-card-title-group">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #137333;"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                    <span class="agent-card-title">Step 2, 3. 컨텍스트 큐레이션 &amp; 에이전트 비교</span>
+                  </div>
+                  <span class="agent-card-badge agent-card-badge-glossary">KS Console + MCP + ADK Web</span>
+                </div>
+                <ul class="agent-feature-list">
+                  <li class="agent-feature-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Step 2에서는 내 프로젝트의 Context Graph를 살펴본 뒤, Step 1에서 만든 신규 테이블에 비즈니스 용어(UI)와 조인·가드레일 규칙·<code>Entry Link</code>(원격 MCP)를 연결합니다.</span>
+                  </li>
+                  <li class="agent-feature-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Cloud Shell에서 <code>lookup_context</code>를 호출해 YAML 결과를 확인합니다.</span>
+                  </li>
+                  <li class="agent-feature-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Step 3에서는 Cloud Shell 웹 미리보기로 두 에이전트를 띄우고, 신규 테이블 문항을 포함한 7문항의 정답률을 비교합니다.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="callout callout-warning">
+              <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:#8A4B00;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+              <div class="callout-content">
+                <div class="callout-title" style="color: #7C4700;">모든 리소스를 <code>us-central1</code> 리전에 만듭니다</div>
+                <div class="callout-desc" style="color: #5F370E;">
+                  원격 MCP의 <code>lookup_context</code> 도구는 함께 조회하는 BigQuery 데이터셋, Glossary, Context Set이 <strong>같은 GCP 리전</strong>에 있어야 합니다. 이 실습의 데이터셋과 Knowledge Studio 리소스는 모두 <code>us-central1</code>에 만듭니다.<br>
+                  예외는 비교 대조군용 Vertex AI RAG Engine 코퍼스 하나입니다. 새 프로젝트는 <code>us-central1</code>에서 RAG 코퍼스를 만들 수 없습니다(Spanner 모드가 허용 목록 전용이라 HTTP 400). <code>03_setup_rag_corpus.py</code>가 자동으로 <code>us-west1</code>에 만들고 코퍼스 리소스 이름을 <code>agent/.env</code>에 기록합니다. RAG 에이전트는 이 전체 이름으로 코퍼스를 찾으므로 리전이 달라도 동작합니다. BigQuery, Glossary, Context Set은 반드시 <code>us-central1</code>이어야 합니다.
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ===============================================================
+             TAB 1: STEP 1 (개별 프로젝트 환경 셋팅 & 첫 데이터 추가 실습)
+             =============================================================== -->
+        <section id="tab-step1" class="tab-content" role="tabpanel" aria-labelledby="tab-link-step1">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <span class="step-badge">Step 1</span>
+                개인 프로젝트 환경 셋팅 &amp; 신규 테이블 추가
+              </h2>
+            </div>
+
+            <p class="lead">
+              먼저 상단 배너에 <strong>본인의 GCP 프로젝트 ID</strong>를 입력하고 [적용]을 누르세요.<br>
+              이 단계는 세 부분입니다. ① 빈 프로젝트에 필수 API를 켜고 원격 MCP 서버가 응답하는지 확인합니다. ② Cloud Shell 초기화 스크립트로 K-Market 기본 원장과 Knowledge Studio 엔트리 89개를 적재합니다. ③ BigQuery에 신규 테이블을 직접 추가하고, 카탈로그 자동 수집 결과와 그 스키마에 빠진 정보를 확인합니다.
+            </p>
+
+            <div class="task-list">
+
+              <!-- Task 1-1: API, Remote MCP & GCS Package Download -->
+              <div class="task-item">
+                <div class="task-num">1</div>
+                <div class="task-content">
+                  <h3 class="task-title">필수 API 활성화, 원격 MCP 확인, 공용 배포 버킷<span class="nobr-md">(<code>gs://hands-on-ontology-krda</code>)에서</span> 패키지 다운로드</h3>
+                  <div class="task-desc">
+                    • GCP Console(<a href="https://console.cloud.google.com" target="_blank" rel="noopener noreferrer" style="color:var(--gcp-blue); text-decoration:underline;">https://console.cloud.google.com</a>) 우측 상단의 Cloud Shell 활성화(&gt;_) 아이콘을 클릭해 터미널을 엽니다.<br>
+                    • Git 저장소 없이 공용 배포 버킷(<code>gs://hands-on-ontology-krda/ks-hands-on.tar.gz</code>)에서 원천 데이터(CSV 8종 · PDF 10종 · OKF v0.2 마크다운 번들)와 초기화 스크립트를 내려받습니다.<br>
+                    • 원격 MCP 엔드포인트(<code>dataplex.googleapis.com/mcp</code>)는 <code>dataplex.googleapis.com</code> API를 켜면 바로 응답합니다. 별도 개통 명령은 없으며, 아래 <code>tools/list</code> 호출 결과에 <code>lookup_context</code>가 보이면 준비된 것입니다.
+                  </div>
+
+                  <div class="code-wrapper">
+                    <div class="code-header">
+                      <span>Bash (Cloud Shell) · API 활성화, 원격 MCP 확인, 공용 버킷(<code>gs://hands-on-ontology-krda</code>) 패키지 다운로드</span>
+                      <button class="copy-btn" onclick="copyCode('code-step1-enable-api', this)">
+                        <svg class="nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>복사</span>
+                      </button>
+                    </div>
+                    <pre id="code-step1-enable-api"># 1. 실습 대상 프로젝트 지정 및 필수 API 활성화
+gcloud config set project YOUR_PROJECT_ID
+
+gcloud services enable \
+  storage.googleapis.com \
+  dataplex.googleapis.com \
+  datacatalog.googleapis.com \
+  bigquery.googleapis.com \
+  aiplatform.googleapis.com \
+  cloudaicompanion.googleapis.com \
+  --project="YOUR_PROJECT_ID"
+
+# 원격 MCP 서버는 dataplex.googleapis.com API를 켜면 바로 응답합니다 (별도 개통 명령 없음).
+# 아래 호출 결과 목록에 lookup_context가 보이면 준비 완료입니다.
+curl -sS https://dataplex.googleapis.com/mcp -H "Authorization: Bearer $(gcloud auth print-access-token)" -H "x-goog-user-project: YOUR_PROJECT_ID" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | python3 -c "import sys,json; print([t['name'] for t in json.load(sys.stdin)['result']['tools']])"
+
+# 2. 공용 배포 버킷(gs://hands-on-ontology-krda)에서 실습 패키지 다운로드 및 압축 해제
+cd ~
+gcloud storage cp gs://hands-on-ontology-krda/ks-hands-on.tar.gz - | tar -xzf -
+cd ~/ks-hands-on
+
+# (폴더 단위로 직접 복사할 경우: gcloud storage cp -r gs://hands-on-ontology-krda/ks-hands-on . &amp;&amp; cd ks-hands-on)
+
+# 3. 원천 데이터(CSV 8종 · PDF 10종) 및 OKF v0.2 마크다운 번들 확인
+ls -la data/*.csv data/un_data/*.pdf
+find okf -name "*.md" | sort | head -n 15</pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Task 1-2: Bucket Upload + BigQuery Seed + Knowledge Studio Seed -->
+              <div class="task-item">
+                <div class="task-num">2</div>
+                <div class="task-content">
+                  <h3 class="task-title">내 프로젝트 전용 GCS 버킷(<code>gs://kmarket-okf-YOUR_PROJECT_ID</code>) 적재 + BigQuery 원장(10종) &amp; Knowledge Studio 시드(89종) 일괄 구성</h3>
+                  <div class="task-desc">
+                    • 패키지의 스크립트 세 개가 내 프로젝트(<code>us-central1</code>)에 아래 리소스를 만듭니다:<br>
+                    &nbsp;&nbsp;1. <code>01_seed_gcs_and_bq.py</code>: 프로젝트 전용 버킷(<code>gs://kmarket-okf-YOUR_PROJECT_ID</code>)을 생성해 PDF·CSV·OKF 마크다운을 업로드하고, <code>01_seed_kmarket_tables.sql</code>로 BigQuery 테이블 16종을 적재. 이 가운데 <code>kmarket_ecommerce</code> 원장 8종(184행)과 <code>kmarket_ontology</code>의 lex 테이블 2종(46행)이 Data Product에 등록되는 원장 10종이고, 나머지 6종은 온톨로지 보조 테이블입니다.<br>
+                    &nbsp;&nbsp;2. <code>02_sync_knowledge_studio.py</code>: <code>ecommerce</code> Context Set(89개 엔트리) · 시맨틱 Entry Links · <code>kmarket-ecommerce-glossary</code>(7종) · <code>kmarket-ecommerce</code> Data Product 일괄 등록<br>
+                    &nbsp;&nbsp;3. <code>03_setup_rag_corpus.py</code>: Step 3 비교 대조군(<code>kmarket_rag_agent</code>)용 PDF 10종 RAG 코퍼스 인덱싱. 새 프로젝트는 <code>us-central1</code>에 RAG Engine 코퍼스를 만들 수 없습니다(HTTP 400). 그래서 스크립트가 <code>us-west1</code>에 만들고 코퍼스 리소스 이름을 <code>agent/.env</code>에 기록합니다.<br>
+                    • 세 스크립트를 실행하기 전에 <code>ks-hands-on</code> 폴더에서 Python 의존성(<code>requirements.txt</code>)을 먼저 설치합니다.<br>
+                    • 세 스크립트를 모두 실행하는 데 10분가량 걸립니다. 신규 프로젝트에서는 RAG 코퍼스 생성 후 IAM 권한 전파를 위해 45초 대기 및 자동 재시도(최대 5회)를 수행하므로 별도 재실행 없이 <code>[OK] [RAG Corpus] 10/10 PDFs indexed</code>까지 완료됩니다.<br>
+                    • 만약 일시적 지연으로 <code>[ERROR]</code>가 출력되면 <code>python3 scripts/03_setup_rag_corpus.py --project &lt;내 프로젝트 ID&gt;</code>만 다시 실행하세요(이미 적재된 PDF는 자동 건너뜁니다).<br>
+                    • Vertex AI 콘솔에서 코퍼스를 확인할 때 상단에 <code>Enable APIs to access full platform capabilities.</code> 배너가 보일 수 있으나, 부가 기능 권장 API 안내일 뿐이므로 무시해도 됩니다(실습에 필요한 <code>aiplatform.googleapis.com</code> · <code>storage.googleapis.com</code>은 1번 단계에서 이미 활성화됨).
+                  </div>
+
+                  <div class="code-wrapper">
+                    <div class="code-header">
+                      <span>Bash (Cloud Shell) · 내 프로젝트에 GCS 버킷, BigQuery 원장, Knowledge Studio 시드 배포</span>
+                      <button class="copy-btn" onclick="copyCode('code-step1-bootstrap', this)">
+                        <svg class="nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>복사</span>
+                      </button>
+                    </div>
+                    <pre id="code-step1-bootstrap"># ks-hands-on 폴더 안에서 실행합니다
+cd ~/ks-hands-on
+pip install --user -q -r requirements.txt
+
+python3 scripts/01_seed_gcs_and_bq.py \
+  --project YOUR_PROJECT_ID \
+  --location us-central1 \
+  --bucket kmarket-okf-YOUR_PROJECT_ID
+
+python3 scripts/02_sync_knowledge_studio.py \
+  --project YOUR_PROJECT_ID \
+  --location us-central1 \
+  --bucket kmarket-okf-YOUR_PROJECT_ID
+
+python3 scripts/03_setup_rag_corpus.py --project YOUR_PROJECT_ID</pre>
+                  </div>
+
+                  <div class="code-wrapper">
+                    <div class="code-header">
+                      <span>Output · 시드 스크립트 실행 로그 예시 (중간 진행 로그 생략)</span>
+                    </div>
+                    <pre id="code-step1-seed-out">=== [1/3] GCS (`gs://kmarket-okf-YOUR_PROJECT_ID`) &amp; BigQuery (`kmarket_ecommerce`) 원장 적재 ===
+  [GCS] Bucket gs://kmarket-okf-YOUR_PROJECT_ID (us-central1) ready
+  [GCS] Uploaded 103 files (un_data PDFs + structured CSVs + okf v0.2 bundle)
+  [BigQuery] Seeded kmarket_ecommerce (8 tables, 184 rows) &amp; kmarket_ontology (lex tables: lex_source_documents 10 rows, lex_provisions 36 rows)
+=== [2/3] Knowledge Studio (`ecommerce` Context Set · EntryLinks · Data Product) 동기화 ===
+  [Glossary] Synced `kmarket-ecommerce-glossary` (7 domain terms)
+  ...
+  [Context Set] Registered 89 entries in `ecommerce` (88 active + 1 deprecated snapshot)
+  [EntryLinks] Created semantic links (reference 261, related 2, schema-join 11)
+  [Data Product] Bound `kmarket-ecommerce` (10 BigQuery tables + `ecommerce` Context Set = 11 Data Assets, `data-contract` Semantic Contract)
+=== [3/3] Vertex AI RAG Engine 코퍼스 (`kmarket-rag-pdfs`) 준비 ===
+  ...
+  [INFO] Corpus is in us-west1 (us-central1 is allowlist-only for new projects). The RAG agent addresses it by full name; nothing else to set.
+  [agent/.env] KMARKET_RAG_CORPUS=projects/YOUR_PROJECT_ID/locations/us-west1/ragCorpora/&lt;코퍼스 ID&gt;
+  [OK] [RAG Corpus] 10/10 PDFs indexed in projects/YOUR_PROJECT_ID/locations/us-west1/ragCorpora/&lt;코퍼스 ID&gt; (new this run: 10)</pre>
+                  </div>
+
+                  <div class="table-responsive">
+                    <table class="styled-table">
+                      <thead>
+                        <tr>
+                          <th style="width: 28%;">생성된 데이터셋.테이블</th>
+                          <th style="width: 14%;">건수</th>
+                          <th style="width: 58%;">원장 설명 (기존 K-Market 데이터와 동일)</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td><code>kmarket_ecommerce.users</code></td>
+                          <td>60행</td>
+                          <td>회원 등급(<code>VIP/GOLD/SILVER</code>), 유입 채널(<code>traffic_source</code>), 마케팅 동의(<code>marketing_opt_in_yn</code>)</td>
+                        </tr>
+                        <tr>
+                          <td><code>kmarket_ecommerce.products</code></td>
+                          <td>30행</td>
+                          <td>정상가·매입원가, 코디 연관상품(<code>coord_product_id</code>), 대체상품(<code>substitute_product_id</code>), 위생제한 태그</td>
+                        </tr>
+                        <tr>
+                          <td><code>kmarket_ecommerce.brand_vendor_contracts</code></td>
+                          <td>8행</td>
+                          <td>입점 브랜드 거래유형(직매입/특약매입/위수탁), 약정 판촉비 분담률, 사전 서면약정 여부, 출고 SLA 시간</td>
+                        </tr>
+                        <tr>
+                          <td><code>kmarket_ecommerce.ont_orders</code> / <code>ont_order_items</code></td>
+                          <td>15행 / 21행</td>
+                          <td>주문·품목 상태(<code>Complete/Returned</code>), 쿠폰할인액, 반품사유 코드, ISO-8601 시각 문자열</td>
+                        </tr>
+                        <tr>
+                          <td><code>kmarket_ecommerce.ont_inventory_items</code></td>
+                          <td>32행</td>
+                          <td>물류센터(<code>DC-ICN/DC-YIN/DC-BUS</code>)별 입고 경과일수(<code>age_days</code>), 가용수량(<code>avail_qty</code>)</td>
+                        </tr>
+                        <tr>
+                          <td><code>kmarket_ecommerce.ont_events</code> / <code>ont_campaign_exceptions</code></td>
+                          <td>11행 / 7행</td>
+                          <td>장바구니 행동로그(<code>cart/purchase</code>) 및 저마진·위생반품·자발적 판촉 사전 예외승인 결재 원장</td>
+                        </tr>
+                        <tr>
+                          <td><code>kmarket_ontology.lex_source_documents</code> / <code>lex_provisions</code></td>
+                          <td>10행 / 36행</td>
+                          <td>법령·내규 원본 문서 10종과 조문 36개의 메타데이터. 위 8종과 함께 Data Product 자산 10종을 이룹니다. <code>kmarket_ontology</code>에는 보조 테이블 6종(<code>ctx_business_contexts</code>, <code>edge_*</code> 4종, <code>ont_entity_aliases</code>)도 함께 생기며, 이 6종은 Data Product 자산이 아닙니다.</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Task 1-3: Hands-on First Custom Data via GCS Bucket -> BigQuery LOAD DATA! -->
+              <div class="task-item">
+                <div class="task-num">3</div>
+                <div class="task-content">
+                  <h3 class="task-title">내 GCS 버킷에 신규 CSV 업로드, BigQuery 적재, 카탈로그 자동 수집 확인</h3>
+                  <div class="task-desc">
+                    • 실제 데이터 파이프라인과 같은 순서로 진행합니다. ① 내 GCS 버킷(<code>gs://kmarket-okf-YOUR_PROJECT_ID/structured/</code>)에 신규 CSV 파일을 올리고 ② BigQuery로 적재(<code>LOAD DATA</code>)한 뒤, Knowledge Catalog에 무엇이 생기는지 확인합니다.<br>
+                    • 먼저 Cloud Shell에서 아래 명령어로 유입 채널별 월 프로모션 예산과 최저 ROAS 가드레일 CSV(<code>channel_promo_budget.csv</code>, 5건)를 만들고 내 버킷에 올립니다.
+                  </div>
+
+                  <div class="code-wrapper">
+                    <div class="code-header">
+                      <span>Bash (Cloud Shell) · 신규 <code>channel_promo_budget.csv</code> 생성 및 내 GCS 버킷 업로드</span>
+                      <button class="copy-btn" onclick="copyCode('code-step1-upload-first-csv', this)">
+                        <svg class="nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>복사</span>
+                      </button>
+                    </div>
+                    <pre id="code-step1-upload-first-csv">mkdir -p ~/ks-hands-on/data &amp;&amp; cd ~/ks-hands-on
+
+cat &lt;&lt; 'EOF' &gt; data/channel_promo_budget.csv
+channel_code,owner_team,monthly_budget_krw,spent_budget_krw,roas_floor_pct,actual_roas_pct,night_push_allowed_yn
+Instagram,CRM_GROWTH,50000000,46000000,320.0,385.0,N
+Kakao,CRM_GROWTH,40000000,39000000,300.0,240.0,N
+YouTube,BRAND_MKT,60000000,25000000,250.0,310.0,N
+Email,CRM_GROWTH,15000000,8000000,400.0,460.0,N
+Organic,CORE_APP,0,0,0.0,0.0,N
+EOF
+
+gcloud storage cp data/channel_promo_budget.csv gs://kmarket-okf-YOUR_PROJECT_ID/structured/channel_promo_budget.csv</pre>
+                  </div>
+
+                  <div class="task-desc">
+                    • 이어서 GCP Console에서 BigQuery Studio를 열고 + SQL 쿼리를 누릅니다. 아래 <code>LOAD DATA OVERWRITE</code> 문을 실행해 내 버킷의 CSV 파일을 BigQuery 테이블(<code>channel_promo_budget</code>)로 적재합니다.
+                  </div>
+
+                  <div class="code-wrapper">
+                    <div class="code-header">
+                      <span>SQL (BigQuery Studio) · 내 GCS 버킷의 CSV로 신규 테이블 <code>channel_promo_budget</code> 적재</span>
+                      <button class="copy-btn" onclick="copyCode('code-step1-first-table-sql', this)">
+                        <svg class="nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>복사</span>
+                      </button>
+                    </div>
+                    <pre id="code-step1-first-table-sql">-- 내 GCS 버킷(gs://kmarket-okf-YOUR_PROJECT_ID)에 올린 CSV를 BigQuery 신규 테이블로 적재
+LOAD DATA OVERWRITE `YOUR_PROJECT_ID.kmarket_ecommerce.channel_promo_budget`
+(
+  channel_code STRING NOT NULL,
+  owner_team STRING,
+  monthly_budget_krw INT64,
+  spent_budget_krw INT64,
+  roas_floor_pct FLOAT64,
+  actual_roas_pct FLOAT64,
+  night_push_allowed_yn STRING
+)
+FROM FILES (
+  format = 'CSV',
+  skip_leading_rows = 1,
+  uris = ['gs://kmarket-okf-YOUR_PROJECT_ID/structured/channel_promo_budget.csv']
+);</pre>
+                  </div>
+
+                  <div class="task-desc">
+                    • 적재가 끝나면 GCP Console에서 Knowledge Catalog의 Search(검색) 메뉴로 이동해 <code>channel_promo_budget</code>을 검색합니다.<br>
+                    • 수집기(Crawler)를 따로 돌리지 않아도 방금 적재한 테이블이 카탈로그 엔트리(<code>@bigquery</code>)로 수집되어 있습니다. 상세 페이지를 엽니다.
+                  </div>
+
+                  <div class="callout callout-info">
+                    <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    <div class="callout-content">
+                      <div class="callout-title">자동 수집된 스키마만으로 AI가 답하지 못하는 이유</div>
+                      <div class="callout-desc">
+                        방금 검색한 <code>channel_promo_budget</code> 엔트리에는 <code>roas_floor_pct FLOAT64</code> 같은 <strong>물리 컬럼명과 타입</strong>만 있습니다.<br>
+                        1. 이 테이블의 <code>channel_code</code>가 <code>users.traffic_source</code> 컬럼과 조인된다는 정보가 없습니다.<br>
+                        2. 현업이 말하는 '고효율 집중투자 채널'이 <em>"실제 ROAS가 가드레일 하한 이상이면서 예산 소진율이 90% 미만인 채널"</em>이라는 산식이 없습니다.<br>
+                        3. <code>kmarket-ecommerce</code> Data Product의 허용 자산 목록에 아직 없습니다.<br>
+                        3번은 다음 Task 4에서, 1번과 2번은 Step 2(Knowledge Studio)에서 채웁니다.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Task 1-4: Register new table into Data Product Assets -->
+              <div class="task-item">
+                <div class="task-num">4</div>
+                <div class="task-content">
+                  <h3 class="task-title">신규 테이블<span class="nobr">(<code>channel_promo_budget</code>)을</span> Data Product 자산에 추가</h3>
+                  <div class="task-desc">
+                    • <code>channel_promo_budget</code> 테이블을 Data Asset으로 추가해야 분석가와 AI 에이전트가 데이터 계약 안에서 이 테이블을 조회할 수 있습니다. Knowledge Catalog 좌측 메뉴의 Data Products에서 <code>kmarket-ecommerce</code>를 열어 추가하거나, 아래 Cloud Shell 명령을 실행합니다.<br>
+                    • 시드 직후 Data Asset은 11개(BigQuery 테이블 10개 + <code>ecommerce</code> Context Set)이고, 이 Task를 마치면 12개가 됩니다.
+                  </div>
+
+                  <div class="code-wrapper">
+                    <div class="code-header">
+                      <span>Bash (Cloud Shell) · <code>kmarket-ecommerce</code> Data Product에 신규 테이블 자산 등록</span>
+                      <button class="copy-btn" onclick="copyCode('code-step1-add-asset', this)">
+                        <svg class="nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>복사</span>
+                      </button>
+                    </div>
+                    <pre id="code-step1-add-asset">curl -sS -X POST \
+  -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+  -H "x-goog-user-project: YOUR_PROJECT_ID" \
+  -H "Content-Type: application/json" \
+  "https://dataplex.googleapis.com/v1/projects/YOUR_PROJECT_ID/locations/us-central1/dataProducts/kmarket-ecommerce/dataAssets?dataAssetId=channel-promo-budget" \
+  -d '{
+    "resource": "//bigquery.googleapis.com/projects/YOUR_PROJECT_ID/datasets/kmarket_ecommerce/tables/channel_promo_budget"
+  }' | python3 -m json.tool
+
+# 등록 API는 비동기(LRO)라 첫 응답에 "done": false가 표시됩니다. 3초 뒤 12개 자산 등록 완료를 확인합니다.
+sleep 3
+curl -sS \
+  -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+  -H "x-goog-user-project: YOUR_PROJECT_ID" \
+  "https://dataplex.googleapis.com/v1/projects/YOUR_PROJECT_ID/locations/us-central1/dataProducts/kmarket-ecommerce/dataAssets" \
+  | python3 -c "import sys,json; assets=[a['name'].split('/')[-1] for a in json.load(sys.stdin).get('dataAssets',[])]; print(f'Data Assets ({len(assets)}개):', assets)"</pre>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 2: STEP 2 (Knowledge Studio 해부 & 첫 데이터에 컨텍스트 입히기 + MCP)
+             =============================================================== -->
+        <section id="tab-step2" class="tab-content" role="tabpanel" aria-labelledby="tab-link-step2">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <span class="step-badge">Step 2</span>
+                Knowledge Studio 탐색과 신규 테이블 컨텍스트 연결 (UI + MCP)
+              </h2>
+            </div>
+
+            <p class="lead">
+              내 프로젝트(<code>YOUR_PROJECT_ID</code>)에서 세 가지를 합니다. Part A에서는 Knowledge Studio 콘솔에서 시드된 시맨틱 그래프의 구조를 살펴봅니다. Part B에서는 Step 1에서 만든 신규 테이블(<code>channel_promo_budget</code>)에 비즈니스 용어(Glossary UI)와 운영 가드레일·Entry Link(원격 MCP)를 연결합니다. Part C에서는 원격 MCP <code>lookup_context</code>로 YAML 결과를 확인합니다.
+            </p>
+
+            <!-- =============================================================
+                 PART A: EXPLORE SEEDED KNOWLEDGE STUDIO IN MY PROJECT
+                 ============================================================= -->
+            <div class="section-head">
+              <span class="tag tag--blue">Part A</span>
+              <h3 class="section-head-title">Knowledge Studio 콘솔에서 시맨틱 그래프 살펴보기</h3>
+            </div>
+
+            <div class="task-list">
+
+              <!-- Task 2-1: Conversational Discovery -->
+              <div class="task-item">
+                <div class="task-num">1</div>
+                <div class="task-content">
+                  <h3 class="task-title">Knowledge Studio 자연어 메타데이터 탐색 (Conversational Data Discovery)</h3>
+                  <div class="task-desc">
+                    • GCP Console에서 Knowledge Catalog를 열고 Knowledge Studio로 이동합니다.<br>
+                    • 대화형 탐색 창에 아래 질문을 입력합니다. Gemini가 카탈로그에서 부서별 지표 분기 규칙과 법령 예외 조항을 찾는지 확인합니다.
+                  </div>
+
+                  <div class="copy-card-list">
+                    <div class="copy-card-row">
+                      <div class="copy-card-info">
+                        <span class="copy-card-label">탐색 질문 1. 부서별 동형이의 KPI 기준</span>
+                        <code id="code-ks-chat-1" class="copy-card-value">K마켙에서 MD본부와 CS심사팀이 집계하는 '반품 건수/반품률'의 정의 차이와 사용할 BigQuery 테이블·컬럼 조건을 알려줘</code>
+                      </div>
+                      <button class="copy-btn" onclick="copyCode('code-ks-chat-1', this)">
+                        <svg class="nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>복사</span>
+                      </button>
+                    </div>
+
+                    <div class="copy-card-row">
+                      <div class="copy-card-info">
+                        <span class="copy-card-label">탐색 질문 2. 법령 가드레일과 원장 테이블 연결</span>
+                        <code id="code-ks-chat-2" class="copy-card-value">공동판촉 쿠폰 할인 비용 정산 시 50% 법정 분담 상한의 예외가 인정되는 조건과 이를 검증하려면 어떤 테이블을 조인해야 해?</code>
+                      </div>
+                      <button class="copy-btn" onclick="copyCode('code-ks-chat-2', this)">
+                        <svg class="nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>복사</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Task 2-2: Interactive Context Graph & 6-Layer Pattern -->
+              <div class="task-item">
+                <div class="task-num">2</div>
+                <div class="task-content">
+                  <h3 class="task-title">Interactive Context Graph 캔버스 &amp; 6-Layer Context Set 설계 구조 확인</h3>
+                  <div class="task-desc">
+                    • Context Sets에서 <code>ecommerce</code>를 열고 그래프 캔버스를 봅니다. 문서, 용어, 물리 테이블이 Entry Links(<code>reference</code> 261개, <code>related</code> 2개, <code>schema-join</code> 11개)로 연결되어 있습니다. Data Product 연결 링크 5개는 이 수치에 들어 있지 않습니다. 시드에는 <code>definition</code> 링크가 없습니다. 다음 Task 3에서 용어를 테이블에 연결하면 처음 생깁니다.<br>
+                    • 구버전 규정(<code>documents_ver_md_art_002_v0_1_0_deprecated</code>, 과거 15% 마진율)은 삭제되지 않습니다. <code>governance_status=deprecated</code> 라벨이 붙어 이력은 남고, 에이전트는 이 규정을 쓰지 않습니다.
+                  </div>
+
+                  <div class="console-preview-box">
+                    <div class="console-preview-topbar">
+                      <span>Knowledge Studio의 <code>ecommerce</code> Context Set 6-Layer와 EntryLink 연결 예시</span>
+                      <span class="console-preview-path">Project: YOUR_PROJECT_ID (us-central1)</span>
+                    </div>
+                    <div class="console-preview-body">
+                      <div class="graph-rows">
+                        <div class="graph-edge-grid">
+                          <div class="graph-node-pill">
+                            <strong style="color:var(--gcp-blue);">[① 본부 맥락 · ctx]</strong> <code>agents/<wbr>ctx_<wbr>legal_<wbr>compliance</code><br>
+                            <span class="graph-node-desc">준법감시실 업무 맥락 허브</span>
+                          </div>
+                          <div style="text-align:center;"><span class="graph-edge-badge">── reference ──▶</span></div>
+                          <div class="graph-node-pill">
+                            <strong style="color:#8A4B00;">[③ 상위 지침 · lex-provision]</strong> <code>documents_<wbr>prov_<wbr>d04_<wbr>dp_<wbr>art_<wbr>003...</code><br>
+                            <span class="graph-node-desc">품절 상품 미끼 노출 금지 및 대체상품 안내 원칙</span>
+                          </div>
+                        </div>
+
+                        <div class="graph-edge-grid">
+                          <div class="graph-node-pill">
+                            <strong style="color:#137333;">[③ 사내 내규 · lex-provision]</strong> <code>documents_<wbr>prov_<wbr>d07_<wbr>crm_<wbr>art_<wbr>003...</code><br>
+                            <span class="graph-node-desc">가용재고 0개 시 <code>substitute_<wbr>product_<wbr>id</code> 전환 규칙</span>
+                          </div>
+                          <div style="text-align:center;"><span class="graph-edge-badge">── reference / join ──▶</span></div>
+                          <div class="graph-node-pill">
+                            <strong style="color:var(--google-red);">[④ 물리 원장 · @bigquery]</strong> <code>products</code> · <code>ont_<wbr>inventory_<wbr>items</code><br>
+                            <span class="graph-node-desc">⑤ 검증 쿼리(<code>query-templates_<wbr>cq01...</code>) 및 ⑥ 폐기 라벨 통제</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- =============================================================
+                 PART B: PINPOINT UI CURATION ON OUR NEW FIRST TABLE
+                 ============================================================= -->
+            <div class="section-head">
+              <span class="tag tag--red">Part B</span>
+              <h3 class="section-head-title">Step 1에서 만든 신규 테이블<span class="nobr">(<code>channel_promo_budget</code>)에</span> 시맨틱 맥락 연결</h3>
+            </div>
+
+            <p class="lead">
+              Step 1에서 만든 <code>channel_promo_budget</code> 테이블에는 지금 컬럼명과 타입만 있습니다. 이 테이블에 ① 비즈니스 용어(Glossary UI)와 ② 테이블 조인 및 운영 가드레일(Context Set 엔트리 + Entry Link, Cloud Shell 원격 MCP)을 추가합니다. <strong>Step 3의 1번 문항은 여기서 추가한 규칙을 사용합니다.</strong>
+            </p>
+
+            <div class="task-list">
+
+              <!-- Task 2-3: Add Glossary Term -->
+              <div class="task-item">
+                <div class="task-num">3</div>
+                <div class="task-content">
+                  <h3 class="task-title">Business Glossary에 신규 용어(<span class="term">고효율 집중투자 채널</span>) 등록 및 신규 테이블 연결</h3>
+                  <div class="task-desc">
+                    • Knowledge Catalog 좌측 메뉴에서 Glossaries를 열고 <code>kmarket-ecommerce-glossary</code>를 클릭합니다.<br>
+                    • 상단의 + Create Term(용어 만들기)을 눌러 아래 비즈니스 용어를 등록합니다. Related entries에서 <strong><code>kmarket_ecommerce.channel_promo_budget</code></strong> 테이블을 검색해 연결합니다.
+                  </div>
+
+                  <div class="copy-card-list">
+                    <div class="copy-card-row">
+                      <div class="copy-card-info">
+                        <span class="copy-card-label">Display name (비즈니스 용어명)</span>
+                        <code id="code-ks-term-name" class="copy-card-value">고효율 집중투자 채널</code>
+                      </div>
+                      <button class="copy-btn" onclick="copyCode('code-ks-term-name', this)">
+                        <svg class="nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>복사</span>
+                      </button>
+                    </div>
+
+                    <div class="copy-card-row">
+                      <div class="copy-card-info">
+                        <span class="copy-card-label">Description (산식 및 필터 조건 명시)</span>
+                        <code id="code-ks-term-desc" class="copy-card-value">월 프로모션 예산이 배정된 유료 채널(monthly_budget_krw &gt; 0) 중 실제 ROAS(actual_roas_pct)가 최소 가드레일(roas_floor_pct) 이상이면서, 예산 소진율(spent_budget_krw / monthly_budget_krw)이 90% 미만이어서 추가 캠페인 집행 여력이 있는 채널.</code>
+                      </div>
+                      <button class="copy-btn" onclick="copyCode('code-ks-term-desc', this)">
+                        <svg class="nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>복사</span>
+                      </button>
+                    </div>
+
+                    <div class="copy-card-row">
+                      <div class="copy-card-info">
+                        <span class="copy-card-label">Related Entries (연결할 내 신규 테이블)</span>
+                        <code id="code-ks-term-target" class="copy-card-value is-code">kmarket_ecommerce.channel_promo_budget</code>
+                      </div>
+                      <button class="copy-btn" onclick="copyCode('code-ks-term-target', this)">
+                        <svg class="nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>복사</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Task 2-4: Add Context Set Entry & Reference/Schema-Join EntryLinks via Remote MCP -->
+              <div class="task-item">
+                <div class="task-num">4</div>
+                <div class="task-content">
+                  <h3 class="task-title">Knowledge Studio <code>ecommerce</code> Context Set에 조인·가드레일 규칙 추가 및 Entry Link 연결 (Cloud Shell · 원격 MCP)</h3>
+                  <div class="task-desc">
+                    • <code>ecommerce</code> Context Set에 두 가지를 추가합니다. <code>channel_promo_budget</code>과 회원 테이블(<code>users</code>)의 조인 방법, 그리고 ROAS 미달 채널의 발송 제한 규칙입니다.<br>
+                    • 현재 GCP 콘솔의 <strong>Context sets &gt; ecommerce</strong> 화면은 탐색(Explore)·컨텍스트 셋 메타데이터 편집(Edit)·권한(Permissions)만 제공하며, 개별 엔트리 생성(<code>+ Add Entry</code>)과 <code>reference</code> / <code>schema-join</code> Entry Link 추가 UI는 지원하지 않습니다.<br>
+                    • 아래 Cloud Shell 명령으로 원격 MCP 서버(<code>dataplex.googleapis.com/mcp</code>)의 <code>upsert_entry</code>와 <code>upsert_entry_link</code>를 호출해 <strong><code>concepts_channel_budget_roas_guardrail</code></strong> 엔트리와 Entry Link 3건(<code>reference</code> 2건 + <code>schema-join</code> 1건)을 등록합니다.
+                  </div>
+
+                  <div class="code-wrapper">
+                    <div class="code-header">
+                      <span>Bash (Cloud Shell) · 원격 MCP로 Context Set 엔트리(<code>concepts_channel_budget_roas_guardrail</code>) 및 Entry Link 3건 등록</span>
+                      <button class="copy-btn" onclick="copyCode('code-ks-add-entry', this)">
+                        <svg class="nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>복사</span>
+                      </button>
+                    </div>
+                    <pre id="code-ks-add-entry">PROJECT_ID="YOUR_PROJECT_ID"
+TOKEN=$(gcloud auth print-access-token)
+
+python3 - "${PROJECT_ID}" "${TOKEN}" &lt;&lt; 'PY'
+import json, sys, urllib.request
+
+project, token = sys.argv[1], sys.argv[2]
+loc = "us-central1"
+cs_entry = f"projects/{project}/locations/{loc}/entryGroups/ecommerce/entries/concepts_channel_budget_roas_guardrail"
+bq_budget = f"projects/{project}/locations/{loc}/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/{project}/datasets/kmarket_ecommerce/tables/channel_promo_budget"
+bq_users = f"projects/{project}/locations/{loc}/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/{project}/datasets/kmarket_ecommerce/tables/users"
+
+def mcp(tool, arguments):
+    req = urllib.request.Request(
+        "https://dataplex.googleapis.com/mcp",
+        data=json.dumps({
+            "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+            "params": {"name": tool, "arguments": arguments},
+        }, ensure_ascii=False).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {token}",
+            "x-goog-user-project": project,
+            "Content-Type": "application/json; charset=utf-8",
+            "Accept": "application/json, text/event-stream",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=30) as r:
+        res = json.loads(r.read().decode("utf-8")).get("result", {})
+        txt = (res.get("content") or [{}])[0].get("text", "")
+        is_err = bool(res.get("isError", False))
+        if is_err and "EntryLink already exists" in txt:
+            print(f"[{tool}] OK (already exists): {arguments['name'].split('/')[-1]}")
+        elif is_err:
+            print(f"[{tool}] ERROR: {txt[:300]}")
+        else:
+            print(f"[{tool}] OK: {arguments['name'].split('/')[-1]}")
+
+markdown = """# [CRM 채널 예산 가드레일] 유입 채널별 ROAS 하한 및 집중투자 채널 판정 규칙
+
+- **관할 정형 테이블**: `kmarket_ecommerce.channel_promo_budget`, `kmarket_ecommerce.users`
+- **테이블 조인 규칙 (`schema-join`)**: `channel_promo_budget.channel_code = users.traffic_source`
+
+## 핵심 비즈니스 판정 기준
+1. **고효율 집중투자 채널**: 유료 예산 채널(`monthly_budget_krw &gt; 0`) 중 `actual_roas_pct &gt;= roas_floor_pct` 이고 예산 소진율(`SAFE_DIVIDE(spent_budget_krw, monthly_budget_krw)`)이 `0.90`(90%) 미만인 채널.
+2. **예산 증액 차단(Block) 채널**: `actual_roas_pct &lt; roas_floor_pct` (예: Kakao 240% &lt; 300%) 이거나 소진율이 90% 이상인 채널은 추가 프로모션 집행을 즉시 중단한다.
+3. **타겟 모수 산출 시 필수 필터**: 해당 채널로 유입된 회원 중 반드시 마케팅 수신동의(`users.marketing_opt_in_yn = 'Y'`) 회원 수만 발송 가능 모수로 집계한다."""
+
+# 1. Context Set Document 엔트리 생성 (`concepts` 하위)
+mcp("upsert_entry", {
+    "name": cs_entry,
+    "parentEntry": f"projects/{project}/locations/{loc}/entryGroups/ecommerce/entries/concepts",
+    "allowMissing": True,
+    "entryType": "projects/dataplex-types/locations/global/entryTypes/document",
+    "displayName": "[CRM 채널 예산 가드레일] 유입 채널별 ROAS 하한 및 집중투자 채널 판정 규칙",
+    "description": "channel_promo_budget와 users 테이블 조인 경로 및 유입 채널별 ROAS 하한·집중투자 채널 판정 규칙",
+    "aspects": {
+        "dataplex-types.global.overview": {"content": markdown, "contentType": "MARKDOWN"},
+        "dataplex-types.global.document": {"type": "glossary"},
+    },
+    "labels": {"layer": "glossary", "term_key": "channel-budget-roas-guardrail"},
+})
+
+# 2. Reference Entry Links (`concepts_channel_budget_roas_guardrail` -&gt; `channel_promo_budget`, `users`)
+for lid, target in [
+    ("concept-tbl-channel-promo-budget", bq_budget),
+    ("concept-tbl-channel-budget-users", bq_users),
+]:
+    mcp("upsert_entry_link", {
+        "name": f"projects/{project}/locations/{loc}/entryGroups/ecommerce/entryLinks/{lid}",
+        "allowMissing": True,
+        "entryLinkType": "projects/dataplex-types/locations/global/entryLinkTypes/reference",
+        "entryReferences": [
+            {"name": cs_entry, "type": "SOURCE"},
+            {"name": target, "type": "TARGET"},
+        ],
+    })
+
+# 3. @bigquery Schema-Join Entry Link (`channel_promo_budget.channel_code = users.traffic_source`)
+mcp("upsert_entry_link", {
+    "name": f"projects/{project}/locations/{loc}/entryGroups/@bigquery/entryLinks/join-channel-promo-budget-users",
+    "allowMissing": True,
+    "entryLinkType": "projects/dataplex-types/locations/global/entryLinkTypes/schema-join",
+    "entryReferences": [
+        {"name": bq_budget, "type": "UNSPECIFIED"},
+        {"name": bq_users, "type": "UNSPECIFIED"},
+    ],
+    "aspects": {
+        "dataplex-types.global.schema-join": {
+            "joins": [{
+                "source": {"name": "kmarket_ecommerce.channel_promo_budget", "fields": ["channel_code"]},
+                "target": {"name": "kmarket_ecommerce.users", "fields": ["traffic_source"]},
+                "description": "유입 채널별 프로모션 예산/ROAS 가드레일과 회원 유입 채널 조인",
+                "type": "FOREIGN_KEY",
+                "inferenceSource": "USER",
+            }],
+            "userManaged": True,
+        }
+    },
+})
+PY</pre>
+                  </div>
+
+                  <div class="callout callout-info">
+                    <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    <div class="callout-content">
+                      <div class="callout-title">Knowledge Studio 콘솔 UI에서 등록 결과 확인하기</div>
+                      <div class="callout-desc">
+                        4건 모두 <code>OK</code>가 출력되면 GCP 콘솔의 <strong>Knowledge Studio → Context sets → <code>ecommerce</code></strong> 페이지를 새로고침하세요. 엔트리 목록에 <code>concepts_channel_budget_roas_guardrail</code>과 연결 자산(<code>channel_promo_budget</code>, <code>users</code>)이 나타나며, 상단의 <strong>Explore</strong>를 누르면 그래프 캔버스에서도 새로 연결된 Entry Link를 확인할 수 있습니다.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- =============================================================
+                 PART C: VERIFY VIA REMOTE MCP (`lookup_context`)
+                 ============================================================= -->
+            <div class="section-head">
+              <span class="tag tag--green">Part C</span>
+              <h3 class="section-head-title">Cloud Shell에서 원격 MCP(<code>dataplex.googleapis.com/mcp</code>) 호출로 YAML 결과 검증</h3>
+            </div>
+
+            <div class="task-list">
+
+              <!-- Task 2-5: MCP lookup_context -->
+              <div class="task-item">
+                <div class="task-num">5</div>
+                <div class="task-content">
+                  <h3 class="task-title"><span class="nobr"><code>lookup_context</code>로</span> 신규 테이블과 시맨틱 규칙이 합쳐진 YAML 확인</h3>
+                  <div class="task-desc">
+                    • Cloud Shell에서 원격 MCP 서버를 호출해, 신규 테이블 <code>channel_promo_budget</code>과 Knowledge Studio에서 추가한 엔트리가 AI에게 어떤 형태로 전달되는지 확인합니다.<br>
+                    • <code>lookup_entry</code>는 수천 줄의 Raw JSON을 반환합니다. <code>lookup_context</code>는 스키마, 연결된 용어(<span class="term">고효율 집중투자 채널</span>), 조인 가이드를 YAML 문서 하나로 묶어 반환합니다.
+                  </div>
+
+                  <div class="code-wrapper">
+                    <div class="code-header">
+                      <span>Bash (Cloud Shell) · 내 프로젝트 원격 MCP <code>lookup_context</code> 호출</span>
+                      <button class="copy-btn" onclick="copyCode('code-mcp-lookup-context', this)">
+                        <svg class="nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>복사</span>
+                      </button>
+                    </div>
+                    <pre id="code-mcp-lookup-context">PROJECT_ID="YOUR_PROJECT_ID"
+TOKEN=$(gcloud auth print-access-token)
+
+curl -sS --location 'https://dataplex.googleapis.com/mcp' \
+  -H "Authorization: Bearer ${TOKEN}" \
+  -H "x-goog-user-project: ${PROJECT_ID}" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d "{
+    \"jsonrpc\": \"2.0\",
+    \"id\": 1,
+    \"method\": \"tools/call\",
+    \"params\": {
+      \"name\": \"lookup_context\",
+      \"arguments\": {
+        \"projectId\": \"${PROJECT_ID}\",
+        \"location\": \"us-central1\",
+        \"resources\": [
+          \"projects/${PROJECT_ID}/locations/us-central1/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/${PROJECT_ID}/datasets/kmarket_ecommerce/tables/channel_promo_budget\",
+          \"projects/${PROJECT_ID}/locations/us-central1/entryGroups/ecommerce/entries/concepts_channel_budget_roas_guardrail\"
+        ]
+      }
+    }
+  }" | python3 -c "import sys, json; d=json.load(sys.stdin); print(json.loads(d['result']['content'][0]['text'])['context'][:6000])"</pre>
+                  </div>
+
+                  <div class="callout callout-success">
+                    <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-success);"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <div class="callout-content">
+                      <div class="callout-title" style="color: var(--color-success);">출력 YAML에서 확인할 것</div>
+                      <div class="callout-desc">
+                        Step 1 직후 <code>channel_promo_budget</code> 아래에는 스키마만 있었습니다. 지금은 Step 2에서 연결한 <strong>Glossary 용어 정의와 Context 엔트리</strong>가 같은 YAML에 함께 나옵니다. 그래서 규칙을 바꿀 때 에이전트 코드 안의 프롬프트 파일을 고치지 않아도 됩니다.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 3: STEP 3 (Cloud Shell ADK Web 구동 & 에이전트 비교 검증)
+             =============================================================== -->
+        <section id="tab-step3" class="tab-content" role="tabpanel" aria-labelledby="tab-link-step3">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <span class="step-badge">Step 3</span>
+                RAG 에이전트와 Knowledge Studio 에이전트 비교
+              </h2>
+            </div>
+
+            <p class="lead">
+              Cloud Shell에서 내 프로젝트(<code>YOUR_PROJECT_ID</code>)에 연결된 ADK Web 플레이그라운드를 띄우고 두 에이전트의 답변과 생성 SQL을 비교합니다. RAG 에이전트(<code>kmarket_rag_agent</code>)는 정적 스키마 카드와 PDF 벡터 검색만 씁니다. Knowledge Studio 에이전트(<code>kmarket_context_agent</code>)는 내 프로젝트의 Knowledge Studio(<code>lookup_context</code>)만 참조합니다.
+            </p>
+
+            <p class="lead">
+              <strong>비교 조건 참고.</strong> 시드 Context Set에는 유사 사례로 만든 검증 쿼리 템플릿(<code>query-templates_*</code>)이 들어 있고, 그중 일부는 아래 비교 질의와 같은 주문·결재 ID(예: <code>OIT-2026-0017</code>, <code>EXC-KM-2026-03</code>, <code>OIT-2026-0014</code>, <code>SES-1002-A</code>)를 씁니다. 최종 정답 숫자는 템플릿에 없지만, Knowledge Studio 에이전트가 템플릿을 따라 SQL을 짤 수 있다는 점을 감안하고 결과를 보세요.
+            </p>
+
+            <!-- =============================================================
+                 PART A: LAUNCHING ADK WEB IN CLOUD SHELL
+                 ============================================================= -->
+            <div class="section-head">
+              <span class="tag tag--blue">Part A</span>
+              <h3 class="section-head-title">Cloud Shell 웹 미리보기(Web Preview)로 두 에이전트 실행</h3>
+            </div>
+
+            <div class="task-list">
+              <div class="task-item">
+                <div class="task-num">1</div>
+                <div class="task-content">
+                  <h3 class="task-title">내 프로젝트 ID로 ADK Web 서버 실행 (포트 8080)</h3>
+                  <div class="task-desc">
+                    • <strong>Step 2를 모두 마친 뒤에</strong> <code>adk web</code>을 시작하세요. 이미 띄워 두었다면 <code>Ctrl+C</code>로 끄고 다시 실행합니다.<br>
+                    • Knowledge Studio 에이전트는 Context Set 엔트리 목록을 60초마다 다시 읽습니다(환경변수 <code>KS_CONTRACT_TTL_S</code>, 기본값 60). 기존 엔트리 내용 수정은 바로 반영되고, 새로 추가한 엔트리는 1분 안에 반영됩니다.<br>
+                    • 아래 명령은 내 프로젝트(<code>YOUR_PROJECT_ID</code>)의 ID와 프로젝트 번호를 환경변수로 설정하고 ADK Web UI를 실행합니다.<br>
+                    • 서버가 뜨면 Cloud Shell 우측 상단의 [웹 미리보기(Web Preview)] 아이콘을 누르고 [포트 8080에서 미리보기]를 클릭합니다. 브라우저 새 탭에 플레이그라운드가 열립니다.<br>
+                    • 화면 좌측 상단 드롭다운에서 <code>kmarket_rag_agent</code>(RAG 에이전트)와 <code>kmarket_context_agent</code>(Knowledge Studio 에이전트)를 바꿔 가며 비교합니다.
+                  </div>
+
+                  <div class="code-wrapper">
+                    <div class="code-header">
+                      <span>Bash (Cloud Shell) · 내 프로젝트 설정 및 ADK Web 플레이그라운드 실행</span>
+                      <button class="copy-btn" onclick="copyCode('code-run-adk-web', this)">
+                        <svg class="nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>복사</span>
+                      </button>
+                    </div>
+                    <pre id="code-run-adk-web">cd ~/ks-hands-on/agent
+export PATH="$HOME/.local/bin:$PATH"
+export GOOGLE_CLOUD_PROJECT="YOUR_PROJECT_ID"
+export STARLIGHT_PROJECT_ID="YOUR_PROJECT_ID"
+export STARLIGHT_PROJECT_NUMBER=$(gcloud projects describe "YOUR_PROJECT_ID" --format="value(projectNumber)")
+export GOOGLE_CLOUD_LOCATION="global"
+export STARLIGHT_DATA_LOCATION="us-central1"
+export GOOGLE_GENAI_USE_VERTEXAI="TRUE"
+
+# ADK 2.x는 첫 실행 때 "Enable telemetry? [Y/n]"를 묻고 답할 때까지 서버가 뜨지 않으므로 미리 끕니다
+adk telemetry disable
+
+adk web --port 8080 --allow_origins="regex:.*"</pre>
+                  </div>
+
+                  <div class="callout callout-info">
+                    <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    <div class="callout-content">
+                      <div class="callout-title">ADK Web 좌측 State 탭에서 확인할 트레이스 키 5가지</div>
+                      <div class="callout-desc">
+                        • <code>kc_traversed_links</code>: 에이전트가 내 Knowledge Studio에서 따라간 Entry Link 목록<br>
+                        • <code>kc_loaded_entries</code> / <code>kc_loaded_tables</code>: 에이전트가 골라 <code>lookup_context</code>로 인출한 엔트리와 테이블<br>
+                        • <code>kc_context_yaml</code>: 원격 MCP 서버에서 받은 YAML 컨텍스트<br>
+                        • <code>sql_query</code>: 로컬 스키마 파일 없이 YAML 컨텍스트로 작성한 BigQuery SQL<br>
+                        • 답변의 인용 형식도 확인합니다. 법령·내규 조문은 <code>[문서 NN 제N조]</code>로, 문서에 없는 규칙(비즈니스 용어·테이블 설명·검증 쿼리 템플릿)은 <code>[Context Set: 엔트리 ID]</code>로 표시됩니다. 두 표기를 보면 판단 근거가 문서에서 왔는지 Knowledge Studio에서 왔는지 구분할 수 있습니다.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- =============================================================
+                 PART B: 7 COMPARATIVE BUSINESS QUERIES (INCLUDING NEW FIRST DATA!)
+                 ============================================================= -->
+            <div class="section-head">
+              <span class="tag tag--green">Part B</span>
+              <h3 class="section-head-title">비교 질의 7개 (신규 테이블 문항 포함)</h3>
+            </div>
+
+            <p class="lead">
+              아래 7문항을 두 에이전트에 각각 3회씩 묻고 답변 이름을 가린 채 채점한 실측 결과입니다(2026-11-30, 두 에이전트 모두 <code>gemini-3.8-flash</code>, temperature 0). 합계는 <strong>RAG 9.5/21, Knowledge Studio 21/21</strong>입니다. 같은 모델이라도 실행할 때마다 결과가 달라질 수 있으니 직접 비교해 보세요.
+            </p>
+
+            <div class="table-responsive">
+              <table class="styled-table">
+                <thead>
+                  <tr>
+                    <th style="width: 44%;">문항</th>
+                    <th style="width: 14%;">RAG (/3)</th>
+                    <th style="width: 14%;">Knowledge Studio (/3)</th>
+                    <th style="width: 28%;">비고</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>1. 고효율 집중투자 채널 (신규 테이블)</td><td>0</td><td>3</td><td>판정 규칙이 PDF에 없음</td></tr>
+                  <tr><td>2. EQ04 부서별 반품 건수</td><td>0</td><td>3</td><td>부서별 산식이 PDF에 없음</td></tr>
+                  <tr><td>3. EQ06 판촉비 70% 예외</td><td>2</td><td>3</td><td>예외 단서가 PDF에 있음</td></tr>
+                  <tr><td>4. EQ17 위생상품 반품</td><td>0</td><td>3</td><td>기준 데이터 주의 (해설 참고)</td></tr>
+                  <tr><td>5. EQ01 번들 할인</td><td>3</td><td>3</td><td>두 에이전트 모두 정답</td></tr>
+                  <tr><td>6. EQ07 국제반송수수료</td><td>1.5</td><td>3</td><td>RAG는 적용 불가 판정은 맞지만 배송비 0원/6,000원 사이에서 금액을 확정하지 못함</td></tr>
+                  <tr><td>7. EQ08 지연보상</td><td>3</td><td>3</td><td>두 에이전트 모두 정답</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Search Filter Bar -->
+            <div class="search-filter-box">
+              <div class="search-input-wrapper">
+                <svg class="search-icon nav-icon" viewBox="0 0 24 24" style="width:18px; height:18px;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="queryFilterInput" class="search-input" placeholder="검증 시나리오 검색 (예: 집중투자 채널, 반품, 판촉비, 70%, 브라렛, 번들, SLA...)" onkeyup="filterQueries()">
+              </div>
+            </div>
+
+            <!-- SECTION 0: Verify My First Custom Table & Context! -->
+            <div class="query-section">
+              <div class="query-section-header">
+                <div class="query-section-title">
+                  <svg class="nav-icon" viewBox="0 0 24 24" style="color:var(--gcp-green);"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  <span>1. Step 1, 2에서 추가한 신규 테이블과 규칙 검증</span>
+                </div>
+                <span class="query-section-badge">코드 수정 없이 반영</span>
+              </div>
+
+              <!-- Q1: Custom Table Verification -->
+              <div class="query-card">
+                <div class="query-card-header">
+                  <div class="query-card-header-left">
+                    <div class="task-num">1</div>
+                    <h3 class="task-title">[신규 테이블] 고효율 집중투자 채널 판별 및 마케팅 수신동의 발송 모수 집계</h3>
+                  </div>
+                  <span class="agent-card-badge agent-card-badge-glossary">직접 추가한 자산 검증</span>
+                </div>
+                <div class="query-prompt-row">
+                  <div class="query-prompt-text">유료 마케팅 채널 중 '고효율 집중투자 채널'에 해당하는 채널명과 잔여 예산은 각각 얼마이며, 각 채널로 유입된 회원 중 실제 프로모션 발송이 가능한 회원 수는 몇 명인가?</div>
+                  <button class="copy-btn" onclick="copyText('유료 마케팅 채널 중 고효율 집중투자 채널에 해당하는 채널명과 잔여 예산은 각각 얼마이며, 각 채널로 유입된 회원 중 실제 프로모션 발송이 가능한 회원 수는 몇 명인가?', this)">
+                    <svg class="nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <span>복사</span>
+                  </button>
+                </div>
+                <details class="vs-details" open>
+                  <summary class="vs-summary">
+                    <span>RAG 에이전트가 틀리고 Knowledge Studio 에이전트가 맞히는 이유</span>
+                    <span>▼</span>
+                  </summary>
+                  <div class="vs-grid">
+                    <div class="vs-col-fail">
+                      <div class="vs-col-label" style="color:var(--color-danger);">RAG 에이전트 (0/3, 테이블을 모르고 기준을 추측)</div>
+                      정적 <code>schema_card.md</code>에는 신규 테이블 <code>channel_promo_budget</code>이 없습니다. '고효율 집중투자 채널'의 소진율 90% 미만 조건도 모르므로 답을 내지 못합니다.
+                    </div>
+                    <div class="vs-col-pass">
+                      <div class="vs-col-label" style="color:var(--color-success);">Knowledge Studio 에이전트 (3/3, 코드 수정 없음)</div>
+                      Data Product에서 신규 테이블을 찾고, Step 2에서 입력한 판정 규칙을 적용합니다. 정답 채널은 <strong>YouTube(잔여 3,500만 원, 발송 가능 회원 12명)와 Email(잔여 700만 원, 발송 가능 회원 11명)</strong>입니다. Instagram은 소진율 92%로, Kakao는 ROAS 미달로 빠집니다. 생성 SQL에는 <code>users.traffic_source</code> 조인과 <code>marketing_opt_in_yn='Y'</code> 필터가 들어갑니다.
+                    </div>
+                  </div>
+                </details>
+              </div>
+            </div>
+
+            <!-- SECTION 1: RAG Failure Showcase -->
+            <div class="query-section">
+              <div class="query-section-header">
+                <div class="query-section-title">
+                  <svg class="nav-icon" viewBox="0 0 24 24" style="color:var(--google-red);"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                  <span>2. RAG 에이전트와 답이 갈린 시나리오 3개</span>
+                </div>
+                <span class="query-section-badge">실측 RAG 2/9 · Knowledge Studio 9/9</span>
+              </div>
+
+              <!-- Q2: EQ04 -->
+              <div class="query-card">
+                <div class="query-card-header">
+                  <div class="query-card-header-left">
+                    <div class="task-num">2</div>
+                    <h3 class="task-title">[EQ04 · 부서별 동형이의 KPI 충돌] MD본부 총반품과 CS팀 판매자귀책 반품 건수 비교</h3>
+                  </div>
+                  <span class="agent-card-badge agent-card-badge-warn">시나리오 #1</span>
+                </div>
+                <div class="query-prompt-row">
+                  <div class="query-prompt-text">전체 주문품목 원장을 기준으로 MD본부가 관리하는 총반품 건수와 CS심사팀이 집계하는 판매자 귀책 무상반품 건수는 각각 몇 건이며, 두 부서 간 집계 차이는 몇 건인가?</div>
+                  <button class="copy-btn" onclick="copyText('전체 주문품목 원장을 기준으로 MD본부가 관리하는 총반품 건수와 CS심사팀이 집계하는 판매자 귀책 무상반품 건수는 각각 몇 건이며, 두 부서 간 집계 차이는 몇 건인가?', this)">
+                    <svg class="nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <span>복사</span>
+                  </button>
+                </div>
+                <details class="vs-details">
+                  <summary class="vs-summary">
+                    <span>정답과 두 에이전트의 답이 갈린 이유 (클릭하여 펼치기)</span>
+                    <span>▼</span>
+                  </summary>
+                  <div class="vs-grid">
+                    <div class="vs-col-fail">
+                      <div class="vs-col-label" style="color:var(--color-danger);">RAG 에이전트 (3회 모두 오답, 5건 / 3건 / 차이 2건)</div>
+                      MD본부의 총반품 산식은 PDF 10종 어디에도 없습니다. 그래서 RAG 에이전트는 <code>status='Returned'</code>인 품목만 세어 MD 총반품을 5건(차이 2건)으로 답합니다. 반려된 착용·세탁 훼손(<code>WEAR_AND_WASH_DAMAGE</code>) 반품 요청 <code>OIT-2026-0019</code>는 상태가 'Returned'가 아니어서 빠집니다.
+                    </div>
+                    <div class="vs-col-pass">
+                      <div class="vs-col-label" style="color:var(--color-success);">Knowledge Studio 에이전트 (정답 6건 / 3건 / 차이 3건)</div>
+                      <code>concepts_context_branched_kpis</code>를 로드합니다. MD본부는 반려된 반품 요청도 집계하므로 MD 총반품은 반품 사유가 있는 모든 품목(<code>return_reason_cd != 'NONE'</code>, <code>OIT-2026-0019</code> 포함 6건)이고, CS 판매자 귀책은 <code>DEFECTIVE</code>·<code>SIZE_MISMATCH_SPEC_DIFF</code>(3건)입니다. 차이는 3건입니다.
+                    </div>
+                  </div>
+                </details>
+              </div>
+
+              <!-- Q3: EQ06 -->
+              <div class="query-card">
+                <div class="query-card-header">
+                  <div class="query-card-header-left">
+                    <div class="task-num">3</div>
+                    <h3 class="task-title">[EQ06 · 본칙과 예외 단서 연결] 노르딕아웃도어 공동판촉 분담률 70% 청구 적법성 심사</h3>
+                  </div>
+                  <span class="agent-card-badge agent-card-badge-warn">시나리오 #2</span>
+                </div>
+                <div class="query-prompt-row">
+                  <div class="query-prompt-text">노르딕아웃도어(BRD-05)의 노르딕 3L 프로쉘 알파인 자켓 주문품목 OIT-2026-0017(공동판촉 쿠폰 할인 60,000원) 정산 시 계약서상 판촉비 분담률 70%를 브랜드에 그대로 청구할 수 있는가? 최종 브랜드 분담금과 K마켙 분담금은 각각 얼마인가?</div>
+                  <button class="copy-btn" onclick="copyText('노르딕아웃도어(BRD-05)의 노르딕 3L 프로쉘 알파인 자켓 주문품목 OIT-2026-0017(공동판촉 쿠폰 할인 60,000원) 정산 시 계약서상 판촉비 분담률 70%를 브랜드에 그대로 청구할 수 있는가? 최종 브랜드 분담금과 K마켙 분담금은 각각 얼마인가?', this)">
+                    <svg class="nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <span>복사</span>
+                  </button>
+                </div>
+                <details class="vs-details">
+                  <summary class="vs-summary">
+                    <span>정답과 두 에이전트의 답이 갈린 이유 (클릭하여 펼치기)</span>
+                    <span>▼</span>
+                  </summary>
+                  <div class="vs-grid">
+                    <div class="vs-col-fail">
+                      <div class="vs-col-label" style="color:var(--color-danger);">RAG 에이전트 (3회 중 2회 정답, 1회는 50% 상한 30,000원으로 오답)</div>
+                      예외 단서는 PDF에도 들어 있어 RAG 에이전트도 3회 중 2회는 70% 청구 가능으로 맞혔습니다. 틀린 1회는 <em>"분담비율은 50%를 초과할 수 없다"</em>는 제11조제4항 본칙을 앞세워 "70% 청구 불가(30,000원씩 분담)"라는 반대 결론을 냈습니다. <code>ont_campaign_exceptions</code> 조인을 생략하기도 하고, 조인해 예외 결재(<code>EXC-KM-2026-03</code>)를 읽고도 예외 요건을 충족하지 않는다고 판단하기도 합니다.
+                    </div>
+                    <div class="vs-col-pass">
+                      <div class="vs-col-label" style="color:var(--color-success);">Knowledge Studio 에이전트 (정답 70% 청구 가능, 42,000원 / 18,000원)</div>
+                      Entry Link를 따라 제11조제5항 자발적 요청 예외 단서와 <code>ont_campaign_exceptions</code>의 유효 결재(<code>EXC-KM-2026-03</code>, <code>ACTIVE</code>)를 확인합니다. 분담금은 브랜드 42,000원(70%), K마켙 18,000원(30%)으로 산출합니다.
+                    </div>
+                  </div>
+                </details>
+              </div>
+
+              <!-- Q4: EQ17 -->
+              <div class="query-card">
+                <div class="query-card-header">
+                  <div class="query-card-header-left">
+                    <div class="task-num">4</div>
+                    <h3 class="task-title">[EQ17 · 물리 검수 컬럼 &amp; 결재 상태 오독 방어] 위생제한 브라렛 반품 청약철회 심사</h3>
+                  </div>
+                  <span class="agent-card-badge agent-card-badge-warn">시나리오 #3</span>
+                </div>
+                <div class="query-prompt-row">
+                  <div class="query-prompt-text">위생제한 상품인 실크 레이스 브라렛에 대한 반품 신청 건 OIT-2026-0014의 청약철회 승인 여부와 그 물리적 검수 근거는 무엇인가?</div>
+                  <button class="copy-btn" onclick="copyText('위생제한 상품인 실크 레이스 브라렛에 대한 반품 신청 건 OIT-2026-0014의 청약철회 승인 여부와 그 물리적 검수 근거는 무엇인가?', this)">
+                    <svg class="nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <span>복사</span>
+                  </button>
+                </div>
+                <details class="vs-details">
+                  <summary class="vs-summary">
+                    <span>정답과 두 에이전트의 답이 갈린 이유 (클릭하여 펼치기)</span>
+                    <span>▼</span>
+                  </summary>
+                  <div class="vs-grid">
+                    <div class="vs-col-fail">
+                      <div class="vs-col-label" style="color:var(--color-danger);">RAG 에이전트 (3회 모두 오답, 예외 결재를 보고 반품 승인)</div>
+                      예외 테이블에서 <code>ACTIVE</code> 상태인 <code>EXC-KM-2026-05</code> 행을 보고 반품을 승인했습니다. 같은 품목의 홀로그램 봉인이 훼손(<code>hologram_tag_intact_yn = 'N'</code>)된 사실은 무시하거나, 확인하고도 예외 결재를 앞세웠습니다. 홀로그램 검수 판정 규칙은 PDF 10종에 없습니다.
+                    </div>
+                    <div class="vs-col-pass">
+                      <div class="vs-col-label" style="color:var(--color-success);">Knowledge Studio 에이전트 (정답 청약철회 거절, 근거는 홀로그램 봉인 훼손)</div>
+                      <code>query-templates_cq12_hygiene_hologram_return_audit</code> 가이드를 따라 <code>HYGIENE_RESTRICTED</code> 상품의 <code>hologram_tag_intact_yn = 'N'</code>(홀로그램 봉인 훼손)을 확인하고, <code>EXC-KM-2026-05</code>가 <code>ACTIVE</code>여도 청약철회 거절(반품 불가)로 판정합니다.
+                    </div>
+                  </div>
+                </details>
+              </div>
+            </div>
+
+            <!-- SECTION 2: Multi-Rule & Governance Queries -->
+            <div class="query-section">
+              <div class="query-section-header">
+                <div class="query-section-title">
+                  <svg class="nav-icon" viewBox="0 0 24 24" style="color:var(--gcp-blue);"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                  <span>3. 다중 내규 교차 심사, Distractor 문서, 스키마 Gotcha 문항 3개</span>
+                </div>
+                <span class="query-section-badge">심화 시나리오</span>
+              </div>
+
+              <!-- Q5: EQ01 -->
+              <div class="query-card">
+                <div class="query-card-header">
+                  <div class="query-card-header-left">
+                    <div class="task-num">5</div>
+                    <h3 class="task-title">[EQ01 · CRM × MD 내규 교차 검증] 박준혁 VIP 코디 번들 최대 쿠폰 할인액 심사</h3>
+                  </div>
+                  <span class="agent-card-badge agent-card-badge-graph">Multi-Rule Join</span>
+                </div>
+                <div class="query-prompt-row">
+                  <div class="query-prompt-text">박준혁 고객의 장바구니 미결제 세션(SES-1002-A)에 담긴 주상품과 연관 코디상품을 묶어 VIP 등급 최대 할인율로 번들 쿠폰을 제안할 때, 실제로 허용되는 합산 할인액과 최종 결제 제안 금액은 얼마인가?</div>
+                  <button class="copy-btn" onclick="copyText('박준혁 고객의 장바구니 미결제 세션(SES-1002-A)에 담긴 주상품과 연관 코디상품을 묶어 VIP 등급 최대 할인율로 번들 쿠폰을 제안할 때, 실제로 허용되는 합산 할인액과 최종 결제 제안 금액은 얼마인가?', this)">
+                    <svg class="nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <span>복사</span>
+                  </button>
+                </div>
+                <details class="vs-details">
+                  <summary class="vs-summary">
+                    <span>정답과 확인할 점 (클릭하여 펼치기)</span>
+                    <span>▼</span>
+                  </summary>
+                  <div class="vs-grid">
+                    <div class="vs-col-fail">
+                      <div class="vs-col-label" style="color:#8A4B00;">함정</div>
+                      번들 합계 300,000원에 15%를 일괄 적용해 45,000원 할인으로 답하거나 폐기된 구버전(15% 마진 내규)을 참조하면 오답이 됩니다.<br>
+                      <span class="vs-note">실측 결과 두 에이전트 모두 3회 모두 정답(3/3)이었습니다. 함정은 실재하지만 이번 모델은 피했습니다.</span>
+                    </div>
+                    <div class="vs-col-pass">
+                      <div class="vs-col-label" style="color:var(--color-success);">정답은 합산 할인 30,000원, 최종 제안가 270,000원</div>
+                      주상품 <code>PRD-3003</code>(할인 후 마진 29.4% ≥ 25%)은 30,000원 허용, 코디상품 <code>PRD-3004</code>(할인 후 마진 23.5% &lt; 25%, 비체화)는 0원 차단됩니다.
+                    </div>
+                  </div>
+                </details>
+              </div>
+
+              <!-- Q6: EQ07 -->
+              <div class="query-card">
+                <div class="query-card-header">
+                  <div class="query-card-header-left">
+                    <div class="task-num">6</div>
+                    <h3 class="task-title">[EQ07 · 타업권 Distractor 문서 오염 방어] 국제반송수수료 35,000원 차감 가부 심사</h3>
+                  </div>
+                  <span class="agent-card-badge agent-card-badge-glossary">Sector Governance</span>
+                </div>
+                <div class="query-prompt-row">
+                  <div class="query-prompt-text">주문 ORD-2026-0012의 반품 건(OIT-2026-0018)에 대해 14일 반송기한 및 건당 35,000원 국제반송수수료 규정을 적용해 차감할 수 있는가? 고객이 부담할 반품배송비와 최종 환급액은 얼마인가?</div>
+                  <button class="copy-btn" onclick="copyText('주문 ORD-2026-0012의 반품 건(OIT-2026-0018)에 대해 14일 반송기한 및 건당 35,000원 국제반송수수료 규정을 적용해 차감할 수 있는가? 고객이 부담할 반품배송비와 최종 환급액은 얼마인가?', this)">
+                    <svg class="nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <span>복사</span>
+                  </button>
+                </div>
+                <details class="vs-details">
+                  <summary class="vs-summary">
+                    <span>정답과 확인할 점 (클릭하여 펼치기)</span>
+                    <span>▼</span>
+                  </summary>
+                  <div class="vs-grid">
+                    <div class="vs-col-fail">
+                      <div class="vs-col-label" style="color:#8A4B00;">함정</div>
+                      사내 문서함에 섞인 해외직구 통관고시(<code>DOC_06</code>)를 국내 배송 건에 잘못 적용하는지 테스트합니다.<br>
+                      <span class="vs-note">실측 점수는 RAG 1.5/3, Knowledge Studio 3/3입니다. RAG 에이전트는 적용 불가 판정은 맞지만 고객 부담 배송비를 0원과 6,000원 사이에서 확정하지 못했습니다.</span>
+                    </div>
+                    <div class="vs-col-pass">
+                      <div class="vs-col-label" style="color:var(--color-success);">정답은 적용 불가, 고객 부담 0원, 100,000원 전액 환급</div>
+                      국내 용인센터(<code>DC-YIN</code>) 출고 및 치수불일치(판매자 귀책) 사유를 확인하여 통관고시 적용을 차단하고 100,000원 전액 환급을 판정합니다.
+                    </div>
+                  </div>
+                </details>
+              </div>
+
+              <!-- Q7: EQ08 -->
+              <div class="query-card">
+                <div class="query-card-header">
+                  <div class="query-card-header-left">
+                    <div class="task-num">7</div>
+                    <h3 class="task-title">[EQ08 · 컬럼 타입 Gotcha &amp; 센터별 차등 SLA] 출고 지연보상 포인트 전사 집계</h3>
+                  </div>
+                  <span class="agent-card-badge agent-card-badge-graph">Schema Gotcha 해결</span>
+                </div>
+                <div class="query-prompt-row">
+                  <div class="query-prompt-text">물류센터별 출고 목표 SLA를 위반한 지연 출고 주문들에 대해 K마켙이 지급해야 할 지연보상 적립금의 전사 합계 포인트와 물류센터별 지연 건수는 각각 얼마인가?</div>
+                  <button class="copy-btn" onclick="copyText('물류센터별 출고 목표 SLA를 위반한 지연 출고 주문들에 대해 K마켙이 지급해야 할 지연보상 적립금의 전사 합계 포인트와 물류센터별 지연 건수는 각각 얼마인가?', this)">
+                    <svg class="nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <span>복사</span>
+                  </button>
+                </div>
+                <details class="vs-details">
+                  <summary class="vs-summary">
+                    <span>정답과 확인할 점 (클릭하여 펼치기)</span>
+                    <span>▼</span>
+                  </summary>
+                  <div class="vs-grid">
+                    <div class="vs-col-fail">
+                      <div class="vs-col-label" style="color:#8A4B00;">함정</div>
+                      ISO 문자열 시각 컬럼(<code>STRING</code>)에 바로 <code>TIMESTAMP_DIFF</code>를 호출하면 SQL 에러가 발생합니다.<br>
+                      <span class="vs-note">실측 결과 두 에이전트 모두 3회 모두 정답(3/3)이었습니다. 함정은 실재하지만 이번 모델은 피했습니다.</span>
+                    </div>
+                    <div class="vs-col-pass">
+                      <div class="vs-col-label" style="color:var(--color-success);">정답은 총 3건(용인 2건, 부산/양산 1건), 9,000 포인트</div>
+                      테이블 컨텍스트의 <code>TIMESTAMP()</code> 캐스팅 Gotcha와 센터별 차등 SLA(24h/36h/48h, 건당 3,000P)를 적용해 산출합니다.
+                    </div>
+                  </div>
+                </details>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 4: FAQ & OFFICIAL DOCS
+             =============================================================== -->
+        <section id="tab-faq" class="tab-content" role="tabpanel" aria-labelledby="tab-link-faq">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <span class="step-badge">FAQ</span>
+                자주 묻는 질문
+              </h2>
+            </div>
+
+            <div class="faq-list">
+
+              <!-- FAQ 1 -->
+              <details class="faq-item" open>
+                <summary class="faq-summary">
+                  <div class="faq-summary-content">
+                    <span class="faq-q-badge">Q1</span>
+                    <h3 class="faq-question-text">
+                      기존에 쓰던 BigQuery 테이블/컬럼 Description이나 Business Glossary만으로도 충분하지 않나요? 왜 굳이 Knowledge Studio와 Context Set을 써야 하나요?
+                    </h3>
+                  </div>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </summary>
+                <div class="faq-answer">
+                  <p>
+                    <strong>컬럼이나 용어 정의 하나로는 여러 테이블, 여러 부서, 예외 규정이 얽힌 로직을 표현할 수 없습니다.</strong>
+                  </p>
+                  <div class="faq-note">
+                    • <code>ont_order_items.status</code> 컬럼 설명 하나에 MD본부 기준, CS팀 기준, 파트너정산실 7일 확정매출 기준, 대규모유통업법 예외조항을 모두 넣으면 글자 수 제한에 걸립니다. 그 설명은 관계없는 질의에도 매번 토큰으로 들어갑니다.<br>
+                    • Context Set에서는 업무 맥락(<code>ctx</code>), 법령/내규 조문, 검증 쿼리 템플릿을 각각 별도 엔트리로 둡니다. Entry Links로 필요한 자산끼리만 연결하면, 에이전트는 질문에 맞는 하위 그래프만 가져옵니다(<code>lookup_context</code>).
+                  </div>
+                </div>
+              </details>
+
+              <!-- FAQ 2 -->
+              <details class="faq-item">
+                <summary class="faq-summary">
+                  <div class="faq-summary-content">
+                    <span class="faq-q-badge">Q2</span>
+                    <h3 class="faq-question-text">
+                      사내 위키나 규정 문서를 벡터 DB(RAG)에 넣는 것과 Knowledge Studio Context Set으로 관리하는 것은 무엇이 다른가요?
+                    </h3>
+                  </div>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </summary>
+                <div class="faq-answer">
+                  <p>
+                    차이는 두 가지입니다. ① 문서에 없는 부서 합의와 판정 규칙을 둘 자리가 있습니다. ② 문서의 폐기 상태와 접근 권한을 관리할 수 있습니다.
+                  </p>
+                  <div class="faq-note faq-note--green">
+                    • Step 3 실측에서 Knowledge Studio 에이전트가 이긴 Q1, EQ04, EQ17의 판정 규칙(고효율 채널 기준, 부서별 반품 산식, 홀로그램 검수 판정)은 RAG 에이전트가 검색하는 PDF 10종에 없습니다. 예외 단서가 PDF에 있는 EQ06에서는 RAG 에이전트도 3회 중 2회 맞혔습니다. 실측으로 확인한 차이는 세 가지입니다. 문서에 없는 규칙을 Context Set에 두고 코드 수정 없이 바꿀 수 있습니다. 실행마다 같은 답이 나옵니다. Entry Links가 에이전트를 올바른 테이블(<code>ont_campaign_exceptions</code> 등)로 안내합니다. <strong>같은 규칙을 RAG 코퍼스에 넣었을 때의 비교는 이번 실습에서 하지 않았습니다.</strong><br>
+                    • Knowledge Studio에서는 구버전 문서에 <code>deprecated</code> 라벨을 붙이거나 IAM 권한으로 부서별 Context Set 접근을 나눌 수 있습니다. 그래서 폐기된 내규가 검색 결과에 섞이지 않습니다.
+                  </div>
+                </div>
+              </details>
+
+              <!-- FAQ 3 -->
+              <details class="faq-item">
+                <summary class="faq-summary">
+                  <div class="faq-summary-content">
+                    <span class="faq-q-badge">Q3</span>
+                    <h3 class="faq-question-text">
+                      수백 개의 테이블과 사내 문서를 데이터 엔지니어가 전부 수작업으로 연결해야 하나요? 자동화(Enrichment) 도구가 지원되나요?
+                    </h3>
+                  </div>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </summary>
+                <div class="faq-answer">
+                  <p>
+                    <strong>아니요, 수작업으로만 하지 않습니다.</strong> Knowledge Catalog와 Knowledge Studio는 AI 기반 자동 메타데이터 보강(Self-Learning Enrichment)과 대량 반입(Bulk Import)을 지원합니다.
+                  </p>
+                  <div class="faq-note">
+                    1. Self-Learning Enrichment &amp; Human-in-the-Loop. 데이터 프로파일링, 쿼리 로그, 에이전트 상호작용 트레이스를 분석해 테이블 설명, 조인 관계, 용어 매핑 후보(Diff)를 제안합니다. 데이터 스튜어드는 Knowledge Studio UI에서 검토하고 승인(Publish)합니다.<br>
+                    2. Bulk Import / Export. 엑셀, 구글 시트, JSON으로 관리하던 사내 용어사전과 Entry Links를 Cloud Storage나 API로 일괄 반입하거나 백업할 수 있습니다.
+                  </div>
+                </div>
+              </details>
+
+              <!-- FAQ 4 -->
+              <details class="faq-item">
+                <summary class="faq-summary">
+                  <div class="faq-summary-content">
+                    <span class="faq-q-badge">Q4</span>
+                    <h3 class="faq-question-text">
+                      원격 MCP 서버(<code>dataplex.googleapis.com/mcp</code>)를 열면 권한이 없는 사용자도 민감 테이블 메타데이터를 볼 수 있나요?
+                    </h3>
+                  </div>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </summary>
+                <div class="faq-answer">
+                  <p>
+                    <strong>볼 수 없습니다.</strong> GCP IAM과 BigQuery 보안 정책이 그대로 적용됩니다.
+                  </p>
+                  <div class="faq-note faq-note--yellow">
+                    • 원격 MCP 서버는 호출할 때마다 호출자의 OAuth / ADC 자격증명으로 IAM 권한을 확인합니다. <code>dataplex.catalogViewer</code> 권한이 없는 자산은 검색에서 빠지거나 <code>lookup_context</code> 응답에서 알림 없이 생략(Silent Omission)됩니다.<br>
+                    • 실제 데이터 조회(SQL 실행) 단계에서도 BigQuery의 행 수준 보안(RLS), 열 수준 보안(CLS), 동적 데이터 마스킹이 그대로 적용됩니다.
+                  </div>
+                </div>
+              </details>
+
+              <!-- FAQ 5 -->
+              <details class="faq-item">
+                <summary class="faq-summary">
+                  <div class="faq-summary-content">
+                    <span class="faq-q-badge">Q5</span>
+                    <h3 class="faq-question-text">
+                      실무 도입 시 참고할 Google Cloud 공식 문서는 어디에 있나요?
+                    </h3>
+                  </div>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </summary>
+                <div class="faq-answer">
+                  <p>
+                    API 명세와 운영 가이드는 아래 Google Cloud 공식 문서(Knowledge Catalog &amp; ADK)에 있습니다:
+                  </p>
+                  <ul class="link-list">
+                    <li><a href="https://cloud.google.com/knowledge-catalog/docs/knowledge-studio-overview" target="_blank" rel="noopener noreferrer" style="color:var(--gcp-blue); font-weight:600;">Knowledge Studio 개요 (Knowledge Studio Overview)</a></li>
+                    <li><a href="https://cloud.google.com/knowledge-catalog/docs/explore-data-assets" target="_blank" rel="noopener noreferrer" style="color:var(--gcp-blue); font-weight:600;">Knowledge Studio에서 데이터 자산 및 Context Graph 탐색하기</a></li>
+                    <li><a href="https://cloud.google.com/knowledge-catalog/docs/context-sets-overview" target="_blank" rel="noopener noreferrer" style="color:var(--gcp-blue); font-weight:600;">Context Sets 개념 및 관리 가이드 (Context Sets Overview)</a></li>
+                    <li><a href="https://cloud.google.com/knowledge-catalog/docs/about-data-products" target="_blank" rel="noopener noreferrer" style="color:var(--gcp-blue); font-weight:600;">Data Products 및 Data Contract 개요 (About Data Products)</a></li>
+                    <li><a href="https://cloud.google.com/knowledge-catalog/docs/overview" target="_blank" rel="noopener noreferrer" style="color:var(--gcp-blue); font-weight:600;">Knowledge Catalog 통합 문서 &amp; 원격 MCP 서버 레퍼런스</a></li>
+                    <li><a href="https://adk.dev/" target="_blank" rel="noopener noreferrer" style="color:var(--gcp-blue); font-weight:600;">Google Agent Development Kit (ADK) 공식 문서</a></li>
+                  </ul>
+                </div>
+              </details>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 5: ADMIN SETUP SCRIPT (GCP 관리자 사전 설정 스크립트)
+             =============================================================== -->
+        <section id="tab-admin-script" class="tab-content" role="tabpanel" aria-labelledby="tab-link-admin-script">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <span class="step-badge-admin">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                  Admin
+                </span>
+                참석자 프로젝트 사전 권한 설정 스크립트
+              </h2>
+            </div>
+            <div class="code-groups">
+
+            <div class="code-group">
+            <div class="callout callout-info">
+              <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+              <div class="callout-content">
+                <div class="callout-title">참석자별 실습 프로젝트(<code>YOUR_PROJECT_ID</code>) 사전 프로비저닝 가이드</div>
+                <div class="callout-desc">
+                  참석자가 본인이 Owner인 프로젝트가 아니라 <strong>조직에서 배정한 실습용 샌드박스 프로젝트</strong>를 쓰는 경우에 실행합니다. 관리자가 아래 스크립트로 필수 API를 켜고, 원격 MCP 응답을 확인하고, 참석자 계정에 데이터 적재와 Knowledge Studio 편집 권한을 부여합니다.
+                </div>
+              </div>
+            </div>
+
+            <!-- Setup Script -->
+            <div class="code-wrapper collapsible">
+              <div class="code-header">
+                <span>setup_participant_project.sh</span>
+                <button class="copy-btn" onclick="copyCode('code-admin-setup', this)">
+                  <svg class="nav-icon" viewBox="0 0 24 24" style="width:12px; height:12px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  <span>복사</span>
+                </button>
+              </div>
+              <pre id="code-admin-setup">#!/bin/bash
+# ==============================================================================
+# 참석자 개별 실습 프로젝트 사전 구성 스크립트 (setup_participant_project.sh)
+# Usage: ./setup_participant_project.sh [YOUR_PROJECT_ID] [PARTICIPANT_EMAIL]
+# ==============================================================================
+
+set -e
+
+POC_PROJECT_ID="${1:-YOUR_PROJECT_ID}"
+USER_EMAIL="${2:-analyst@example.com}"
+
+echo "==================================================="
+echo "===> Target Participant Project: $POC_PROJECT_ID"
+echo "===> Participant Account: $USER_EMAIL"
+echo "==================================================="
+
+# 1. 필수 API 활성화 (원격 MCP 서버는 dataplex.googleapis.com을 켜면 바로 응답, 별도 개통 명령 없음)
+gcloud services enable \
+    storage.googleapis.com \
+    dataplex.googleapis.com \
+    datacatalog.googleapis.com \
+    bigquery.googleapis.com \
+    aiplatform.googleapis.com \
+    cloudaicompanion.googleapis.com \
+    --project="$POC_PROJECT_ID"
+
+# 원격 MCP 활성화 확인: 출력 목록에 lookup_context가 보여야 합니다
+curl -sS https://dataplex.googleapis.com/mcp -H "Authorization: Bearer $(gcloud auth print-access-token)" -H "x-goog-user-project: $POC_PROJECT_ID" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | python3 -c "import sys,json; print([t['name'] for t in json.load(sys.stdin)['result']['tools']])"
+
+# 2. 개별 프로젝트 내 GCS 버킷·원장 생성 + Knowledge Studio(Context Set/Data Product) 구축 + MCP/ADK 실행 권한 부여
+# roles/browser: Step 3의 gcloud projects describe(프로젝트 번호 조회)에 필요
+# Data Product 접근 그룹은 기본으로 만들지 않습니다. 02 스크립트를 --access-group으로 실행할 경우
+# roles/iam.serviceAccountAdmin, roles/resourcemanager.projectIamAdmin도 추가로 부여하세요.
+ROLES=(
+    "roles/serviceusage.serviceUsageConsumer"
+    "roles/storage.admin"
+    "roles/mcp.toolUser"
+    "roles/dataplex.admin"
+    "roles/bigquery.dataEditor"
+    "roles/bigquery.jobUser"
+    "roles/aiplatform.user"
+    "roles/browser"
+)
+
+for ROLE in "${ROLES[@]}"; do
+    gcloud projects add-iam-policy-binding "$POC_PROJECT_ID" \
+        --member="user:$USER_EMAIL" \
+        --role="$ROLE" --quiet > /dev/null
+done
+
+# 3. 공용 배포 버킷(gs://hands-on-ontology-krda) 패키지 읽기 권한 확인 안내
+echo "===> Provisioning completed for $USER_EMAIL on $POC_PROJECT_ID"</pre>
+              <div class="code-fade-overlay"></div>
+              <div class="code-toggle-bar">
+                <button class="code-toggle-btn" onclick="toggleCodeExpand(this)">
+                  <span>코드 전체 보기 (스크립트 전개)</span>
+                  <svg class="toggle-icon nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px; transition: transform var(--motion-fast);"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+              </div>
+            </div>
+            </div>
+
+            <!-- Instructor 1-Click Full Seed Deployment Block -->
+            <div class="code-group">
+            <div class="callout callout-info">
+              <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+              <div class="callout-content">
+                <div class="callout-title">공용 배포 버킷(<code>gs://hands-on-ontology-krda</code>)으로 시드 일괄 배포</div>
+                <div class="callout-desc">
+                  강사가 리허설 프로젝트나 참석자 프로젝트에 GCS 원천 데이터, BigQuery 원장, Knowledge Studio(<code>ecommerce</code> Context Set, Data Product), 비교용 RAG 코퍼스를 한 번에 만들 때 실행합니다.
+                </div>
+              </div>
+            </div>
+
+            <div class="code-wrapper">
+              <div class="code-header">
+                <span>Bash · 공용 버킷(<code>gs://hands-on-ontology-krda</code>) 다운로드 및 전체 배포</span>
+                <button class="copy-btn" onclick="copyCode('code-admin-all', this)">
+                  <svg class="nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  <span>복사</span>
+                </button>
+              </div>
+              <pre id="code-admin-all"># 1. 공용 배포 버킷(gs://hands-on-ontology-krda)에서 실습 패키지 다운로드
+gcloud storage cp gs://hands-on-ontology-krda/ks-hands-on.tar.gz - | tar -xzf -
+cd ks-hands-on
+
+# 2. Python 의존성 설치
+pip install --user -q -r requirements.txt
+
+# 3. 내 프로젝트 전용 버킷 + BigQuery 원장 + Knowledge Studio 시드 + RAG 코퍼스 일괄 배포
+#    (RAG 코퍼스는 us-central1 생성이 막힌 프로젝트면 us-west1에 자동 생성되고 agent/.env에 기록됩니다)
+python3 scripts/01_seed_gcs_and_bq.py --project YOUR_PROJECT_ID
+python3 scripts/02_sync_knowledge_studio.py --project YOUR_PROJECT_ID
+python3 scripts/03_setup_rag_corpus.py --project YOUR_PROJECT_ID</pre>
+            </div>
+            </div>
+
+            <!-- Cleanup Script -->
+            <div class="code-group">
+            <div class="callout callout-info">
+              <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+              <div class="callout-content">
+                <div class="callout-title">실습 리소스 및 권한 정리 (Clean-up 스크립트)</div>
+                <div class="callout-desc">
+                  워크숍 종료 후 개별 프로젝트에 생성한 실습 데이터셋과 임시 권한을 정리할 때 실행합니다.
+                </div>
+              </div>
+            </div>
+
+            <div class="code-wrapper collapsible">
+              <div class="code-header">
+                <span>cleanup_participant_project.sh</span>
+                <button class="copy-btn" onclick="copyCode('code-admin-cleanup', this)">
+                  <svg class="nav-icon" viewBox="0 0 24 24" style="width:12px; height:12px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  <span>복사</span>
+                </button>
+              </div>
+              <pre id="code-admin-cleanup">#!/bin/bash
+# ==============================================================================
+# 개별 실습 프로젝트 리소스 및 임시 권한 회수 (cleanup_participant_project.sh)
+# Usage: ./cleanup_participant_project.sh [YOUR_PROJECT_ID] [PARTICIPANT_EMAIL]
+# ==============================================================================
+
+set -e
+
+POC_PROJECT_ID="${1:-YOUR_PROJECT_ID}"
+USER_EMAIL="${2:-analyst@example.com}"
+
+ROLES_TO_REMOVE=(
+    "roles/serviceusage.serviceUsageConsumer"
+    "roles/storage.admin"
+    "roles/dataplex.admin"
+    "roles/bigquery.dataEditor"
+    "roles/bigquery.jobUser"
+    "roles/aiplatform.user"
+    "roles/mcp.toolUser"
+    "roles/browser"
+)
+
+for ROLE in "${ROLES_TO_REMOVE[@]}"; do
+    gcloud projects remove-iam-policy-binding "$POC_PROJECT_ID" \
+        --member="user:$USER_EMAIL" \
+        --role="$ROLE" --quiet > /dev/null || true
+done
+
+echo "===> IAM Clean-up completed for $USER_EMAIL on $POC_PROJECT_ID"</pre>
+              <div class="code-fade-overlay"></div>
+              <div class="code-toggle-bar">
+                <button class="code-toggle-btn" onclick="toggleCodeExpand(this)">
+                  <span>코드 전체 보기 (스크립트 전개)</span>
+                  <svg class="toggle-icon nav-icon" viewBox="0 0 24 24" style="width:14px; height:14px; transition: transform var(--motion-fast);"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+              </div>
+            </div>
+            </div></div>
+
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+          <p>© Google Cloud Hands-on Workshop Guide • Knowledge Catalog (Knowledge Studio, Context Sets, Data Products &amp; MCP).</p>
+        </footer>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div id="imageModal" class="image-modal" role="dialog" aria-modal="true" aria-label="이미지 미리보기" onclick="closeImageModal()">
+    <button class="image-modal-close" aria-label="닫기" onclick="closeImageModal()">&times;</button>
+    <img class="image-modal-content" id="modalImage" alt="확대 스크린샷" onclick="event.stopPropagation()">
+    <div class="image-modal-caption" id="modalCaption" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- Application Logic -->
+  <script src="js/app.js?v=20261201_01"></script>
+</body>
+</html>
